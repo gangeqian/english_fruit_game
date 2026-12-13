@@ -1,0 +1,109 @@
+import type { SaveData } from '../types'
+import { today } from '../utils/date'
+
+export const SAVE_VERSION = 3
+export const PLACEMENT_SLOTS = 9
+const STORAGE_KEY = 'english-game-paradise.save'
+
+/** 测试环境（node）没有 localStorage，用内存存储兜底 */
+const memoryStore = new Map<string, string>()
+
+function readRaw(key: string): string | null {
+  try {
+    if (typeof localStorage !== 'undefined') return localStorage.getItem(key)
+  } catch {
+    /* 隐私模式等场景下降级到内存 */
+  }
+  return memoryStore.get(key) ?? null
+}
+
+function writeRaw(key: string, value: string): void {
+  try {
+    if (typeof localStorage !== 'undefined') {
+      localStorage.setItem(key, value)
+      return
+    }
+  } catch {
+    /* 降级到内存 */
+  }
+  memoryStore.set(key, value)
+}
+
+export function createInitialSave(date = today()): SaveData {
+  return {
+    version: SAVE_VERSION,
+    stars: 0,
+    lastLevel: 'core',
+    records: {},
+    dailyRewards: { date, clear: false, newWord: false, dueReview: false },
+    inventory: [],
+    placements: Array.from({ length: PLACEMENT_SLOTS }, () => null),
+    giftEligible: false,
+    giftClaimed: false,
+    eggUnlocked: 0,
+    milestoneUnlocked: [],
+    activeOrchard: 0,
+    settledRounds: [],
+    lastRoundWordIds: [],
+    firstRoundDone: false,
+    demoSeen: false,
+    eggClaimedRounds: [],
+  }
+}
+
+/** 版本升级时保留兼容存档，只补缺失字段，不重置已有进度 */
+export function migrateSave(raw: Partial<SaveData>, date = today()): SaveData {
+  const base = createInitialSave(date)
+  const merged: SaveData = {
+    ...base,
+    ...raw,
+    records: Object.fromEntries(
+      Object.entries({ ...base.records, ...(raw.records ?? {}) }).map(([id, rec]) => [
+        id,
+        {
+          ...rec,
+          typeStats: rec.typeStats ?? {},
+          independentSuccessCount:
+            rec.independentSuccessCount ??
+            (rec.familiar ? 2 : (rec.independentSuccessDates?.length ?? 0)),
+        },
+      ]),
+    ),
+    dailyRewards: { ...base.dailyRewards, ...(raw.dailyRewards ?? {}) },
+    inventory: Array.isArray(raw.inventory) ? raw.inventory : base.inventory,
+    placements: Array.isArray(raw.placements) && raw.placements.length > 0
+      ? Array.from({ length: PLACEMENT_SLOTS }, (_, i) => raw.placements![i] ?? null)
+      : base.placements,
+    settledRounds: Array.isArray(raw.settledRounds) ? raw.settledRounds : base.settledRounds,
+    lastRoundWordIds: Array.isArray(raw.lastRoundWordIds) ? raw.lastRoundWordIds : base.lastRoundWordIds,
+    eggClaimedRounds: Array.isArray(raw.eggClaimedRounds) ? raw.eggClaimedRounds : base.eggClaimedRounds,
+    milestoneUnlocked: Array.isArray(raw.milestoneUnlocked) ? raw.milestoneUnlocked : base.milestoneUnlocked,
+    activeOrchard: typeof raw.activeOrchard === 'number' ? raw.activeOrchard : 0,
+    version: SAVE_VERSION,
+  }
+  return merged
+}
+
+export function loadSave(date = today()): SaveData {
+  const raw = readRaw(STORAGE_KEY)
+  if (!raw) return createInitialSave(date)
+  try {
+    return migrateSave(JSON.parse(raw) as Partial<SaveData>, date)
+  } catch {
+    return createInitialSave(date)
+  }
+}
+
+export function writeSave(data: SaveData): void {
+  writeRaw(STORAGE_KEY, JSON.stringify(data))
+}
+
+/** 仅供测试使用 */
+export function clearSaveForTest(): void {
+  memoryStore.delete(STORAGE_KEY)
+  try {
+    if (typeof localStorage !== 'undefined') localStorage.removeItem(STORAGE_KEY)
+  } catch {
+    /* ignore */
+  }
+}
