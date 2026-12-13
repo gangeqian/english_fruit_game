@@ -188,6 +188,81 @@ export const EGG_COLLECTIBLES = [
   '雨后的彩虹',
 ] as const
 
+// ===== 农场与牧场 =====
+export type AnimalId = 'chicken' | 'duck' | 'goose'
+export type CropId = 'carrot' | 'corn' | 'strawberry' | 'apple'
+export type EggKind = 'common' | 'golden'
+
+export interface AnimalDef {
+  id: AnimalId
+  name: string
+  price: number
+  /** 幼年普通蛋概率 */
+  commonRate: number
+  /** 幼年金蛋概率；空窝概率 = 1 - commonRate - goldenRate */
+  goldenRate: number
+  /** 喂多少次长大 */
+  growNeed: number
+}
+
+export interface CropDef {
+  id: CropId
+  name: string
+  seedPrice: number
+  waterNeed: number
+  rewardStars: number
+  rewardFeed: number
+}
+
+export interface OwnedAnimal {
+  uid: string
+  type: AnimalId
+  feedCount: number
+  grown: boolean
+  /** 待收的普通蛋与金蛋 */
+  pendingCommon: number
+  pendingGolden: number
+}
+
+export interface FarmPlot {
+  crop: CropId | null
+  waterCount: number
+  ready: boolean
+}
+
+export interface FarmSave {
+  /** 饲料：喂动物消耗 */
+  feed: number
+  /** 浇水机会：农田浇水消耗 */
+  water: number
+  /** 蛋库存 */
+  commonEggs: number
+  goldenEggs: number
+  animals: OwnedAnimal[]
+  plots: FarmPlot[]
+  /** 已开垦地块数 */
+  landUnlocked: number
+  totalEggs: number
+  totalHarvest: number
+}
+
+export const ANIMAL_DEFS: AnimalDef[] = [
+  { id: 'chicken', name: '小鸡', price: 12, commonRate: 0.65, goldenRate: 0.08, growNeed: 6 },
+  { id: 'duck', name: '小鸭', price: 20, commonRate: 0.72, goldenRate: 0.15, growNeed: 8 },
+  { id: 'goose', name: '小鹅', price: 32, commonRate: 0.78, goldenRate: 0.22, growNeed: 10 },
+]
+
+export const CROP_DEFS: CropDef[] = [
+  { id: 'carrot', name: '胡萝卜', seedPrice: 3, waterNeed: 2, rewardStars: 4, rewardFeed: 2 },
+  { id: 'corn', name: '玉米', seedPrice: 6, waterNeed: 3, rewardStars: 9, rewardFeed: 3 },
+  { id: 'strawberry', name: '草莓', seedPrice: 10, waterNeed: 4, rewardStars: 16, rewardFeed: 4 },
+  { id: 'apple', name: '苹果树', seedPrice: 16, waterNeed: 5, rewardStars: 26, rewardFeed: 6 },
+]
+
+/** 第 n 块地的开垦价格（第 1 块免费，索引从 0 开始） */
+export const LAND_PRICES = [0, 16, 24, 32, 40, 48] as const
+export const MAX_LAND = LAND_PRICES.length
+
 // ===== 平台存档 =====
 export interface SaveData {
   version: number
@@ -215,6 +290,8 @@ export interface SaveData {
   eggClaimedRounds: string[]
   /** 英语绘本奇幻世界子存档（v4 新增，旧存档自动补齐） */
   storybook?: StorybookSave
+  /** 农场与牧场子存档（v5 新增，旧存档自动补齐） */
+  farm?: FarmSave
 }
 
 // ===== 游戏注册表 =====
@@ -255,4 +332,7 @@ export interface Settlement {
   replayWordIds: string[]
   giftEligible: boolean
   newlyUnlockedMilestones: number[]
+  /** 本局产出的农场资源 */
+  feedEarned: number
+  waterEarned: number
 }

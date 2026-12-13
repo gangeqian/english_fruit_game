@@ -1,8 +1,9 @@
 import type { SaveData } from '../types'
 import { today } from '../utils/date'
 import { createStorybookSave, migrateStorybookSave } from '../storybook/logic/save'
+import { createInitialFarm, migrateFarm } from '../farm/logic'
 
-export const SAVE_VERSION = 4
+export const SAVE_VERSION = 5
 export const PLACEMENT_SLOTS = 9
 const STORAGE_KEY = 'english-game-paradise.save'
 
@@ -50,6 +51,7 @@ export function createInitialSave(date = today()): SaveData {
     demoSeen: false,
     eggClaimedRounds: [],
     storybook: createStorybookSave(),
+    farm: createInitialFarm(),
   }
 }
 
@@ -83,6 +85,8 @@ export function migrateSave(raw: Partial<SaveData>, date = today()): SaveData {
     activeOrchard: typeof raw.activeOrchard === 'number' ? raw.activeOrchard : 0,
     // v4 新增绘本子存档：旧存档缺失时补默认值，已有进度原样保留
     storybook: migrateStorybookSave(raw.storybook),
+    // v5 新增农场子存档：旧存档缺失时补默认值，已有进度原样保留
+    farm: migrateFarm(raw.farm),
     version: SAVE_VERSION,
   }
   return merged

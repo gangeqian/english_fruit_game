@@ -13,6 +13,7 @@ interface Props {
   settlement: Settlement
   onAgain: () => void
   onOrchard: () => void
+  onFarm: () => void
   onHome: () => void
   onEgg: () => void
   onSave: (s: SaveData) => void
@@ -24,6 +25,7 @@ export default function Result({
   settlement,
   onAgain,
   onOrchard,
+  onFarm,
   onHome,
   onEgg,
   onSave,
@@ -70,6 +72,11 @@ export default function Result({
               <li>完成一局就有星星，答对越多星星越多</li>
             )}
           </ul>
+          <div className="farm-gain">
+            <span>🌾 饲料 +{settlement.feedEarned}</span>
+            <span>💧 浇水 +{settlement.waterEarned}</span>
+            <button className="text-btn" onClick={onFarm}>去农场用 ›</button>
+          </div>
         </section>
 
         {settlement.newlyUnlockedMilestones.length > 0 && (

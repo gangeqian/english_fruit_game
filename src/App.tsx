@@ -8,11 +8,12 @@ import { getGame, DEFAULT_GAME_ID } from './platform/registry'
 import Home from './pages/Home'
 import Result from './pages/Result'
 import MyOrchard from './pages/MyOrchard'
+import MyFarm from './pages/MyFarm'
 import WordBook from './pages/WordBook'
 import StorybookApp from './storybook/StorybookApp'
 import './styles.css'
 
-type View = 'home' | 'game' | 'result' | 'orchard' | 'book' | 'storybook'
+type View = 'home' | 'game' | 'result' | 'orchard' | 'farm' | 'book' | 'storybook'
 
 function makeRoundId(): string {
   return `r_${Date.now()}_${Math.random().toString(36).slice(2, 9)}`
@@ -106,6 +107,7 @@ export default function App() {
         settlement={settlement}
         onAgain={() => startGame(round.level, false, round.gameId ?? DEFAULT_GAME_ID)}
         onOrchard={() => setView('orchard')}
+        onFarm={() => setView('farm')}
         onHome={() => setView('home')}
         onEgg={() => persist(claimEgg(loadSave(), round.roundId))}
         onSave={persist}
@@ -115,6 +117,10 @@ export default function App() {
 
   if (view === 'orchard') {
     return <MyOrchard save={save} onSave={persist} onBack={() => setView('home')} />
+  }
+
+  if (view === 'farm') {
+    return <MyFarm save={save} onSave={persist} onBack={() => setView('home')} />
   }
 
   if (view === 'book') {
@@ -130,6 +136,7 @@ export default function App() {
       save={save}
       onStart={startGame}
       onOrchard={() => setView('orchard')}
+      onFarm={() => setView('farm')}
       onBook={() => setView('book')}
       onStorybook={() => setView('storybook')}
     />

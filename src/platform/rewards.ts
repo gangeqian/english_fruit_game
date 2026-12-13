@@ -7,6 +7,7 @@ import type {
 } from '../types'
 import { EGG_COLLECTIBLES, GIFT_ITEMS, MILESTONES, SHOP_ITEMS } from '../types'
 import { applyAttempts, familiarCount } from '../learning/records'
+import { roundRewards } from '../farm/logic'
 
 function replayWords(attempts: WordAttempt[]): string[] {
   return attempts
@@ -31,6 +32,8 @@ export function settleRound(
     replayWordIds,
     giftEligible: save.giftEligible,
     newlyUnlockedMilestones: [],
+    feedEarned: 0,
+    waterEarned: 0,
   }
   if (save.settledRounds.includes(result.roundId)) {
     return { save, settlement: untouched }
@@ -89,6 +92,16 @@ export function settleRound(
   next.dailyRewards = daily
   next.stars = save.stars + starsEarned
 
+  // 农场资源：每局按表现产出饲料与浇水机会，驱动牧场与农田循环
+  const farmGain = roundRewards(total > 0 ? correct / total : 0)
+  const farmBase = save.farm ?? { feed: 0, water: 0, commonEggs: 0, goldenEggs: 0, animals: [], plots: [], landUnlocked: 1, totalEggs: 0, totalHarvest: 0 }
+  next.farm = {
+    ...farmBase,
+    feed: farmBase.feed + farmGain.feed,
+    water: farmBase.water + farmGain.water,
+  }
+  reasons.push(`收获饲料 +${farmGain.feed}，浇水 +${farmGain.water}，去农场用吧`)
+
   // 首次清盘获得赠礼资格，资格保留到领取成功
   if (!save.firstRoundDone) {
     next.firstRoundDone = true
@@ -111,6 +124,8 @@ export function settleRound(
       replayWordIds,
       giftEligible: next.giftEligible,
       newlyUnlockedMilestones,
+      feedEarned: farmGain.feed,
+      waterEarned: farmGain.water,
     },
   }
 }

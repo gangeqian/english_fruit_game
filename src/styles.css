@@ -723,6 +723,110 @@ ul { margin: 0; padding: 0; list-style: none; }
   .hint-actions .soft-btn { font-size: 13px; padding: 0 8px; }
 }
 
+/* ===== 农场与牧场 ===== */
+.farm-entry { background: #fff6e2; border-color: #f4d99a; }
+.farm-main { display: flex; flex-direction: column; gap: 12px; }
+.farm-resources { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.res-chip {
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
+  background: var(--card); border: 2px solid var(--line); border-radius: 14px; padding: 8px 2px;
+  font-size: 11px; color: var(--muted);
+}
+.res-chip strong { font-size: 18px; color: var(--ink); }
+.res-emoji { font-size: 18px; line-height: 1; height: 22px; }
+.res-emoji .egg-icon { width: 20px; height: 24px; vertical-align: middle; }
+.farm-intro { font-size: 12px; color: var(--muted); text-align: center; line-height: 1.5; margin: 0; }
+.farm-tabs { display: flex; gap: 8px; }
+.farm-tab {
+  flex: 1; padding: 10px; border: 2px solid var(--line); border-radius: 14px;
+  background: var(--card); font-weight: 800; font-size: 15px; color: var(--muted);
+}
+.farm-tab.active { background: #eaf7d9; border-color: var(--leaf); color: var(--ink); }
+.farm-panel { display: flex; flex-direction: column; gap: 14px; }
+.farm-scene {
+  position: relative; border: 3px solid #d9c9a8; border-radius: 18px; overflow: hidden;
+  min-height: 200px; background: #bfe6f7;
+}
+.farm-scene-svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.pasture-animals {
+  position: relative; display: flex; flex-wrap: wrap; gap: 10px; justify-content: center;
+  padding: 16px 10px 12px; align-items: flex-end; min-height: 200px;
+}
+.farm-empty { align-self: center; color: #5a6b3a; font-weight: 700; font-size: 13px; background: rgba(255,255,255,.75); padding: 8px 14px; border-radius: 20px; }
+.animal-card {
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
+  background: rgba(255,255,255,.85); border: 2px solid #e0d2b4; border-radius: 16px;
+  padding: 8px 10px; min-width: 96px; box-shadow: 0 4px 10px rgba(0,0,0,.08);
+}
+.animal-card strong { font-size: 13px; }
+.animal-card small { font-size: 10px; color: var(--muted); }
+.animal-art { width: 64px; height: 64px; transform-origin: center bottom; }
+.animal-anim { animation: animal-hop .42s ease; }
+@keyframes animal-hop { 0%,100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-12px) scale(1.08); } }
+.grow-track { width: 70px; height: 7px; background: #e8e0cf; border-radius: 6px; overflow: hidden; margin-top: 2px; }
+.grow-track span { display: block; height: 100%; background: linear-gradient(90deg,#8fd06a,#4e9d46); border-radius: 6px; transition: width .3s; }
+.animal-actions { display: flex; gap: 4px; margin-top: 4px; }
+.mini-btn {
+  font-size: 11px; font-weight: 800; padding: 5px 8px; border: 2px solid #f0c46a;
+  background: #fff2cf; border-radius: 10px; color: var(--ink); cursor: pointer;
+}
+.mini-btn:active { transform: scale(.95); }
+.mini-btn.collect { border-color: #7bc46a; background: #e4f6d8; }
+.mini-btn.harvest { border-color: #f08a2e; background: #ffe4c2; }
+.farm-shop, .egg-exchange {
+  background: var(--card); border: 2px solid var(--line); border-radius: 16px; padding: 10px 12px;
+}
+.farm-shop-head { display: flex; align-items: center; justify-content: space-between; }
+.farm-shop h3, .egg-exchange h3 { margin: 0; font-size: 15px; }
+.animal-shop-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
+.animal-shop-tile {
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
+  border: 2px solid var(--line); border-radius: 14px; background: #fffdf7; padding: 8px 4px;
+}
+.animal-shop-tile .animal-art { width: 52px; height: 52px; }
+.animal-shop-tile strong { font-size: 13px; }
+.animal-shop-tile small { font-size: 9px; color: var(--muted); text-align: center; line-height: 1.3; }
+.animal-shop-tile .price { font-size: 12px; font-weight: 800; color: #d85c2e; }
+.exchange-row { display: flex; gap: 8px; margin-top: 8px; }
+.exchange-btn {
+  flex: 1; display: flex; align-items: center; justify-content: center; gap: 4px;
+  border: 2px solid #e0d2b4; background: #fffdf7; border-radius: 12px; padding: 8px 4px;
+  font-size: 11px; font-weight: 800;
+}
+.exchange-btn.golden { border-color: #f0c46a; background: #fff7dd; }
+.exchange-btn .egg-icon { width: 22px; height: 26px; }
+.egg-icon { display: inline-block; width: 26px; height: 32px; vertical-align: middle; }
+.field-scene { min-height: 90px; }
+.field-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.field-plot {
+  position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px;
+  background: #a9744e; border: 3px solid #8b5e3c; border-radius: 14px; padding: 8px 4px; min-height: 128px;
+}
+.field-plot.ready { box-shadow: 0 0 0 3px #ffd23d inset; }
+.field-plot strong { font-size: 12px; color: #fff8ec; }
+.field-plot small { font-size: 10px; color: #f3e3cf; }
+.crop-art { width: 60px; height: 60px; }
+.plot-empty { font-size: 12px; color: #f3e3cf; padding: 12px 0; }
+.seed-menu {
+  position: absolute; z-index: 5; left: 50%; transform: translateX(-50%); bottom: 36px;
+  width: 180px; background: var(--card); border: 2px solid var(--line);
+  border-radius: 12px; padding: 4px; box-shadow: 0 6px 18px rgba(0,0,0,.18);
+}
+.seed-menu button {
+  display: block; width: 100%; text-align: left; border: none; background: none;
+  padding: 6px 8px; font-size: 12px; font-weight: 700; border-radius: 8px;
+}
+.seed-menu button span { display: block; font-size: 9px; color: var(--muted); font-weight: 500; }
+.seed-menu button:active { background: #fff2cf; }
+.unland-btn {
+  border: 2px dashed var(--leaf); background: #eaf7d9; color: var(--ink);
+  border-radius: 14px; padding: 12px; font-weight: 800; font-size: 13px;
+}
+.farm-hint { font-size: 11px; color: var(--muted); text-align: center; margin: 0; }
+.farm-gain {
+  display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap;
+  background: #eaf7d9; border-radius: 12px; padding: 8px; font-size: 12px; font-weight: 800;
+}
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
