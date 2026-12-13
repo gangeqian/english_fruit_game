@@ -1,9 +1,11 @@
 import { isSpeechAvailable, stop } from '../../learning/speech'
+import { STORY_SENTENCE_AUDIO } from '../data/storyAudioMap'
 
 /** 语速档位：底层不支持变速时优雅降级为 1x */
 export const SPEED_OPTIONS = [0.75, 1, 1.25, 1.5] as const
 export type StorySpeed = (typeof SPEED_OPTIONS)[number]
 
+/** 绘本音频与企业词库音频共用浏览器的单元素复用策略，避免频繁 new Audio 导致静默失败 */
 let storyAudio: HTMLAudioElement | null = null
 
 function stopCustom(): void {
@@ -11,6 +13,8 @@ function stopCustom(): void {
     try {
       storyAudio.pause()
       storyAudio.currentTime = 0
+      storyAudio.onended = null
+      storyAudio.onerror = null
     } catch {
       /* 忽略 */
     }
@@ -30,6 +34,11 @@ interface SpeakOutcome {
   ended: Promise<void>
 }
 
+/** 句子原文对应的内置音频地址，无内置音频时返回 null */
+export function sentenceAudioUrl(text: string): string | null {
+  return STORY_SENTENCE_AUDIO[text] ?? null
+}
+
 function englishVoice(): SpeechSynthesisVoice | undefined {
   try {
     const voices = window.speechSynthesis.getVoices()
@@ -42,12 +51,8 @@ function englishVoice(): SpeechSynthesisVoice | undefined {
   }
 }
 
-/**
- * 用语音合成朗读句子，支持语速。
- * 处理：语音列表为空、首次播放限制、onerror、不支持 SpeechSynthesis。
- */
-export function speakSentence(text: string, rate: StorySpeed = 1): SpeakOutcome {
-  stopStoryAudio()
+/** 浏览器语音合成兜底：内置音频缺失或加载失败时使用 */
+function speakViaTTS(text: string, rate: StorySpeed): SpeakOutcome {
   if (!isSpeechAvailable()) {
     return {
       ok: false,
@@ -57,7 +62,6 @@ export function speakSentence(text: string, rate: StorySpeed = 1): SpeakOutcome 
   }
   try {
     const synth = window.speechSynthesis
-    // 部分浏览器首次 getVoices() 为空，需等待 voiceschanged；这里不阻塞，先朗读
     const u = new SpeechSynthesisUtterance(text)
     u.lang = 'en-US'
     u.rate = rate
@@ -76,35 +80,56 @@ export function speakSentence(text: string, rate: StorySpeed = 1): SpeakOutcome 
   }
 }
 
-/**
- * 播放家长自定义 MP3（Blob URL）。支持播放速率；失败时回退语音合成。
- */
-export function playCustomAudio(blobUrl: string, rate: StorySpeed, fallbackText: string): SpeakOutcome {
+/** 播放一个音频地址（内置句子或家长自定义），支持变速；失败回退语音合成 */
+function playAudio(url: string, rate: StorySpeed, fallbackText: string): SpeakOutcome {
   stopStoryAudio()
-  if (typeof Audio === 'undefined') return speakSentence(fallbackText, rate)
+  if (typeof Audio === 'undefined') return speakViaTTS(fallbackText, rate)
   const ended = new Promise<void>((resolve) => {
     try {
-      if (!storyAudio) {
-        storyAudio = new Audio()
-        storyAudio.addEventListener('ended', () => resolve(), { once: true })
-        storyAudio.addEventListener('error', () => resolve(), { once: true })
+      if (!storyAudio) storyAudio = new Audio()
+      const audio = storyAudio
+      let settled = false
+      const finish = () => {
+        if (settled) return
+        settled = true
+        resolve()
       }
-      storyAudio.src = blobUrl
-      storyAudio.playbackRate = rate
-      storyAudio.currentTime = 0
-      const p = storyAudio.play()
-      if (p && typeof p.catch === 'function') {
-        p.catch(() => {
-          speakSentence(fallbackText, rate)
-          resolve()
-        })
+      const fail = () => {
+        if (settled) return
+        settled = true
+        speakViaTTS(fallbackText, rate)
+        resolve()
       }
+      audio.onended = finish
+      audio.onerror = fail
+      audio.src = url
+      audio.playbackRate = rate
+      audio.currentTime = 0
+      const p = audio.play()
+      if (p && typeof p.catch === 'function') p.catch(fail)
     } catch {
-      speakSentence(fallbackText, rate)
+      speakViaTTS(fallbackText, rate)
       resolve()
     }
   })
   return { ok: true, ended }
+}
+
+/**
+ * 朗读句子：优先播放内置音频（随包发布，不依赖设备语音能力），
+ * 内置音频缺失或加载失败时回退浏览器语音合成。
+ */
+export function speakSentence(text: string, rate: StorySpeed = 1): SpeakOutcome {
+  const url = sentenceAudioUrl(text)
+  if (url) return playAudio(url, rate, text)
+  return speakViaTTS(text, rate)
+}
+
+/**
+ * 播放家长自定义 MP3（Blob URL）。支持播放速率；失败时回退语音合成。
+ */
+export function playCustomAudio(blobUrl: string, rate: StorySpeed, fallbackText: string): SpeakOutcome {
+  return playAudio(blobUrl, rate, fallbackText)
 }
 
 /** 从 IndexedDB 读取自定义音频并生成 Blob URL，调用方负责 revokeObjectURL */
