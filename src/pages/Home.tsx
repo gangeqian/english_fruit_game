@@ -17,9 +17,10 @@ interface Props {
   onStart: (level: Level, forceDefault: boolean, gameId: string) => void
   onOrchard: () => void
   onBook: () => void
+  onStorybook: () => void
 }
 
-export default function Home({ save, onStart, onBook, onOrchard }: Props) {
+export default function Home({ save, onStart, onBook, onOrchard, onStorybook }: Props) {
   const [chosen, setChosen] = useState<Level | null>(null)
   const [gameIndex, setGameIndex] = useState(0)
   const level = chosen ?? save.lastLevel
@@ -103,6 +104,14 @@ export default function Home({ save, onStart, onBook, onOrchard }: Props) {
         </section>
 
         <section className="quick-grid">
+          <button className="quick-card storybook-entry" onClick={onStorybook}>
+            <span className="quick-icon">🌈</span>
+            <span className="quick-text">
+              <strong>绘本奇幻世界</strong>
+              <small>8 级 40 本 · 读故事听发音</small>
+            </span>
+            <span className="chevron">›</span>
+          </button>
           <button className="quick-card" onClick={onOrchard}>
             <span className="quick-icon">🏡</span>
             <span className="quick-text">

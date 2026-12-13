@@ -186,6 +186,8 @@ ul { margin: 0; padding: 0; list-style: none; }
   box-shadow: 0 3px 0 #e8d6b4;
 }
 .quick-icon { font-size: 30px; }
+.quick-card.storybook-entry { background: linear-gradient(135deg, #fff6e6, #ffeaf0); border-color: #f3c98a; }
+.quick-card.storybook-entry .quick-text strong { color: #d85c2e; }
 .quick-text { display: flex; flex-direction: column; flex: 1; }
 .quick-text strong { font-size: 15px; }
 .quick-text small { font-size: 11px; color: var(--muted); }

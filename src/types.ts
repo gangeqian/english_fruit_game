@@ -1,4 +1,5 @@
 import type { ComponentType } from 'react'
+import type { StorybookSave } from './storybook/types'
 
 // ===== 词库与分类 =====
 export const CATEGORIES = [
@@ -212,6 +213,8 @@ export interface SaveData {
   demoSeen: boolean
   /** 每局已领取的彩蛋标记，key 为 roundId */
   eggClaimedRounds: string[]
+  /** 英语绘本奇幻世界子存档（v4 新增，旧存档自动补齐） */
+  storybook?: StorybookSave
 }
 
 // ===== 游戏注册表 =====

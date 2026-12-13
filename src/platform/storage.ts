@@ -1,7 +1,8 @@
 import type { SaveData } from '../types'
 import { today } from '../utils/date'
+import { createStorybookSave, migrateStorybookSave } from '../storybook/logic/save'
 
-export const SAVE_VERSION = 3
+export const SAVE_VERSION = 4
 export const PLACEMENT_SLOTS = 9
 const STORAGE_KEY = 'english-game-paradise.save'
 
@@ -48,6 +49,7 @@ export function createInitialSave(date = today()): SaveData {
     firstRoundDone: false,
     demoSeen: false,
     eggClaimedRounds: [],
+    storybook: createStorybookSave(),
   }
 }
 
@@ -79,6 +81,8 @@ export function migrateSave(raw: Partial<SaveData>, date = today()): SaveData {
     eggClaimedRounds: Array.isArray(raw.eggClaimedRounds) ? raw.eggClaimedRounds : base.eggClaimedRounds,
     milestoneUnlocked: Array.isArray(raw.milestoneUnlocked) ? raw.milestoneUnlocked : base.milestoneUnlocked,
     activeOrchard: typeof raw.activeOrchard === 'number' ? raw.activeOrchard : 0,
+    // v4 新增绘本子存档：旧存档缺失时补默认值，已有进度原样保留
+    storybook: migrateStorybookSave(raw.storybook),
     version: SAVE_VERSION,
   }
   return merged
