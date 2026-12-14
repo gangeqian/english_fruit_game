@@ -4,6 +4,7 @@ import type {
   CropDef,
   CropId,
   EggKind,
+  FarmPlot,
   FarmSave,
   OwnedAnimal,
 } from '../types'
@@ -17,8 +18,9 @@ export function createInitialFarm(): FarmSave {
     goldenEggs: 0,
     wool: 0,
     animals: [],
-    plots: Array.from({ length: MAX_LAND }, () => ({ crop: null, waterCount: 0, ready: false })),
+    plots: Array.from({ length: MAX_LAND }, () => ({ crop: null, waterCount: 0, ready: false, tilled: false })),
     landUnlocked: 1,
+    basket: {},
     totalEggs: 0,
     totalHarvest: 0,
   }
@@ -34,15 +36,25 @@ export function migrateFarm(raw: Partial<FarmSave> | undefined): FarmSave {
   const plots = Array.isArray(raw.plots)
     ? Array.from({ length: MAX_LAND }, (_, i) => {
         const p = raw.plots?.[i]
-        return p && typeof p === 'object'
-          ? {
-              crop: CROP_DEFS.some((c) => c.id === p.crop) ? p.crop! : null,
-              waterCount: Math.max(0, Number(p.waterCount) || 0),
-              ready: !!p.ready,
-            }
-          : base.plots[i]
+        if (!p || typeof p !== 'object') return base.plots[i]
+        const crop = CROP_DEFS.some((c) => c.id === p.crop) ? p.crop! : null
+        return {
+          crop,
+          waterCount: Math.max(0, Number(p.waterCount) || 0),
+          ready: !!p.ready,
+          // 已种过或浇过水的地块视为已翻土，避免旧存档卡住无法再种
+          tilled: typeof p.tilled === 'boolean' ? p.tilled : !!(crop || p.ready || (Number(p.waterCount) || 0) > 0),
+        }
       })
     : base.plots
+  // 果篮：旧存档缺失补空，已有则逐个校验作物与数量
+  const basket: Partial<Record<CropId, number>> = {}
+  if (raw.basket && typeof raw.basket === 'object') {
+    for (const c of CROP_DEFS) {
+      const n = Math.max(0, Math.floor(Number((raw.basket as Partial<Record<CropId, number>>)[c.id]) || 0))
+      if (n > 0) basket[c.id] = n
+    }
+  }
   return {
     feed: Math.max(0, Number(raw.feed) || 0),
     water: Math.max(0, Number(raw.water) || 0),
@@ -52,6 +64,7 @@ export function migrateFarm(raw: Partial<FarmSave> | undefined): FarmSave {
     animals: animals.map((a) => ({ ...a, pendingWool: Math.max(0, Number(a.pendingWool) || 0) })),
     plots,
     landUnlocked: Math.min(MAX_LAND, Math.max(1, Number(raw.landUnlocked) || 1)),
+    basket,
     totalEggs: Math.max(0, Number(raw.totalEggs) || 0),
     totalHarvest: Math.max(0, Number(raw.totalHarvest) || 0),
   }
@@ -163,13 +176,23 @@ export function unlockLand(farm: FarmSave): { farm: FarmSave; cost: number } | n
   }
 }
 
-/** 播种：空地且已开垦，扣种子费由调用方处理星星 */
+/** 翻土：把开垦好的空地翻松，才能播种。返回 null 表示无需翻土 */
+export function tillPlot(farm: FarmSave, index: number): FarmSave | null {
+  if (index < 0 || index >= farm.landUnlocked) return null
+  const plot = farm.plots[index]
+  if (plot.crop || plot.tilled) return null
+  const plots = [...farm.plots]
+  plots[index] = { ...plot, tilled: true }
+  return { ...farm, plots }
+}
+
+/** 播种：地块必须先翻好土、且没有作物，扣种子费由调用方处理星星 */
 export function plantCrop(farm: FarmSave, index: number, crop: CropId): FarmSave | null {
   if (index < 0 || index >= farm.landUnlocked) return null
   const plot = farm.plots[index]
-  if (plot.crop) return null
+  if (plot.crop || !plot.tilled) return null
   const plots = [...farm.plots]
-  plots[index] = { crop, waterCount: 0, ready: false }
+  plots[index] = { crop, waterCount: 0, ready: false, tilled: true }
   return { ...farm, plots }
 }
 
@@ -185,19 +208,55 @@ export function waterCrop(farm: FarmSave, index: number): { farm: FarmSave; read
   return { farm: { ...farm, water: farm.water - 1, plots }, ready }
 }
 
-/** 收获：成熟地块产出星星与饲料，地块清空 */
-export function harvestCrop(farm: FarmSave, index: number): { farm: FarmSave; stars: number; feed: number } | null {
+/**
+ * 作物生长阶段：0 埋土种子、1 破土出芽、2 长叶、3 开花、4 结果。
+ * 按浇水进度映射到 0..4，浇满即结果。
+ */
+export function cropStage(plot: FarmPlot, def: CropDef): number {
+  if (!plot.crop || !plot.tilled) return 0
+  if (plot.ready) return 4
+  const ratio = plot.waterCount / def.waterNeed
+  if (ratio <= 0) return 0
+  if (ratio < 0.34) return 1
+  if (ratio < 0.67) return 2
+  return 3
+}
+
+/** 收获：成熟作物收进果篮，同时得一点饲料，地块恢复为已翻空的空地 */
+export function harvestCrop(farm: FarmSave, index: number): { farm: FarmSave; crop: CropId; feed: number } | null {
   if (index < 0 || index >= farm.landUnlocked) return null
   const plot = farm.plots[index]
   if (!plot.crop || !plot.ready) return null
   const def = cropDef(plot.crop)
   const plots = [...farm.plots]
-  plots[index] = { crop: null, waterCount: 0, ready: false }
+  plots[index] = { crop: null, waterCount: 0, ready: false, tilled: true }
+  const basket = { ...farm.basket }
+  basket[plot.crop] = (basket[plot.crop] ?? 0) + 1
   return {
-    farm: { ...farm, plots, feed: farm.feed + def.rewardFeed, totalHarvest: farm.totalHarvest + 1 },
-    stars: def.rewardStars,
+    farm: {
+      ...farm,
+      plots,
+      basket,
+      feed: farm.feed + def.rewardFeed,
+      totalHarvest: farm.totalHarvest + 1,
+    },
+    crop: plot.crop,
     feed: def.rewardFeed,
   }
+}
+
+/** 果篮里的作物集中卖出换星，返回本次星星与清空后的果篮 */
+export function sellBasket(farm: FarmSave): { farm: FarmSave; stars: number; count: number } | null {
+  const entries = CROP_DEFS.filter((c) => (farm.basket[c.id] ?? 0) > 0)
+  if (entries.length === 0) return null
+  let stars = 0
+  let count = 0
+  for (const c of entries) {
+    const n = farm.basket[c.id] ?? 0
+    stars += c.rewardStars * n
+    count += n
+  }
+  return { farm: { ...farm, basket: {} }, stars, count }
 }
 
 /** 兑换蛋：普通蛋可换星或饲料，金蛋换大量星星 */

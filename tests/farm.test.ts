@@ -5,15 +5,18 @@ import {
   collectEggs,
   createInitialFarm,
   cropDef,
+  cropStage,
   feedAnimal,
   harvestCrop,
   migrateFarm,
   plantCrop,
   rollEgg,
   roundRewards,
+  sellBasket,
   sellEggs,
   sellPig,
   sellWool,
+  tillPlot,
   unlockLand,
   waterCrop,
 } from '../src/farm/logic'
@@ -90,9 +93,32 @@ describe('农场逻辑', () => {
     expect(sellEggs(farm, 'golden')!.stars).toBe(15)
   })
 
-  it('播种浇水收获闭环：成熟产出星星和饲料', () => {
+  it('翻土后才能播种，荒地直接播种返回 null', () => {
+    const farm = createInitialFarm()
+    expect(plantCrop(farm, 0, 'carrot')).toBeNull()
+    const tilled = tillPlot(farm, 0)!
+    expect(tilled.plots[0].tilled).toBe(true)
+    expect(tillPlot(tilled, 0)).toBeNull() // 已翻土不重复
+    expect(plantCrop(tilled, 0, 'carrot')).toBeTruthy()
+  })
+
+  it('生长阶段：种子、出芽、长叶、开花、结果依次推进', () => {
     let farm = { ...createInitialFarm(), water: 10 }
-    farm = plantCrop(farm, 0, 'carrot')!
+    farm = plantCrop(tillPlot(farm, 0)!, 0, 'apple')!
+    const def = cropDef('apple')
+    const stages: number[] = [cropStage(farm.plots[0], def)] // 0 埋土
+    for (let i = 0; i < def.waterNeed; i++) {
+      farm = waterCrop(farm, 0)!.farm
+      stages.push(cropStage(farm.plots[0], def))
+    }
+    expect(stages[0]).toBe(0)
+    expect(stages[stages.length - 1]).toBe(4)
+    for (let i = 1; i < stages.length; i++) expect(stages[i]).toBeGreaterThanOrEqual(stages[i - 1])
+  })
+
+  it('播种浇水收获闭环：成熟果子进果篮，饲料照常给', () => {
+    let farm = { ...createInitialFarm(), water: 10 }
+    farm = plantCrop(tillPlot(farm, 0)!, 0, 'carrot')!
     const def = cropDef('carrot')
     for (let i = 0; i < def.waterNeed - 1; i++) {
       const r = waterCrop(farm, 0)!
@@ -103,9 +129,20 @@ describe('农场逻辑', () => {
     expect(final.ready).toBe(true)
     farm = final.farm
     const harvest = harvestCrop(farm, 0)!
-    expect(harvest.stars).toBe(def.rewardStars)
+    expect(harvest.crop).toBe('carrot')
     expect(harvest.feed).toBe(def.rewardFeed)
     expect(harvest.farm.plots[0].crop).toBeNull()
+    expect(harvest.farm.plots[0].tilled).toBe(true) // 收完仍是翻好的空地
+    expect(harvest.farm.basket.carrot).toBe(1)
+  })
+
+  it('果篮集中卖出换星，按各作物单价累加，卖后清空', () => {
+    const farm = { ...createInitialFarm(), basket: { carrot: 2, corn: 1 } }
+    const result = sellBasket(farm)!
+    expect(result.count).toBe(3)
+    expect(result.stars).toBe(cropDef('carrot').rewardStars * 2 + cropDef('corn').rewardStars)
+    expect(Object.keys(result.farm.basket)).toHaveLength(0)
+    expect(sellBasket(result.farm)).toBeNull()
   })
 
   it('浇水次数不足不能浇，未成熟不能收', () => {
@@ -136,7 +173,19 @@ describe('农场逻辑', () => {
     expect(migrated.feed).toBe(7)
     expect(migrated.goldenEggs).toBe(2)
     expect(migrated.plots).toHaveLength(MAX_LAND)
+    expect(migrated.basket).toEqual({})
+    expect(migrated.plots.every((p) => p.tilled === false)).toBe(true)
     expect(migrateFarm(undefined).feed).toBe(0)
+  })
+
+  it('迁移旧地块：已种作物的自动视为已翻土，避免卡住', () => {
+    const migrated = migrateFarm({
+      plots: [{ crop: 'carrot', waterCount: 1, ready: false }],
+      basket: { carrot: 2, bogus: 9 },
+    } as never)
+    expect(migrated.plots[0].tilled).toBe(true)
+    expect(migrated.basket.carrot).toBe(2)
+    expect(migrated.basket).not.toHaveProperty('bogus')
   })
 
   it('结算一局同时产出星星与农场资源', () => {

@@ -47,6 +47,44 @@ export function AnimalArt({ type, grown = false }: { type: AnimalId; grown?: boo
   )
 }
 
+/** 翻好的土垄：空地翻土后显示，几道松软的沟垄 */
+export function TilledSoilArt() {
+  return (
+    <svg className="crop-art tilled-soil" viewBox="0 0 100 100" aria-hidden="true">
+      <ellipse cx="50" cy="84" rx="34" ry="11" fill="#7d5233" />
+      <ellipse cx="50" cy="79" rx="34" ry="10" fill="#a9744e" />
+      <path d="M22 78q9-5 18 0M42 76q9-5 18 0M62 78q9-5 18 0" fill="none" stroke="#8b5e3c" strokeWidth="2.5" strokeLinecap="round" />
+      <circle cx="36" cy="82" r="1.6" fill="#6b4423" /><circle cx="58" cy="83" r="1.6" fill="#6b4423" />
+    </svg>
+  )
+}
+
+/** 未翻的荒地：草和小石子，提示需要先翻土 */
+export function WildSoilArt() {
+  return (
+    <svg className="crop-art wild-soil" viewBox="0 0 100 100" aria-hidden="true">
+      <ellipse cx="50" cy="84" rx="33" ry="10" fill="#c9b48c" />
+      <path d="M30 80l-2-9M32 80l2-8M68 80l-2-9M70 80l3-7M50 79l-1-7" stroke="#7fa654" strokeWidth="2" strokeLinecap="round" />
+      <ellipse cx="44" cy="82" rx="3" ry="2" fill="#a89878" />
+      <circle cx="60" cy="83" r="2" fill="#a89878" />
+    </svg>
+  )
+}
+
+/** 果篮：收获的作物存这里，可集中卖出 */
+export function BasketArt({ count = 0 }: { count?: number }) {
+  return (
+    <svg className="basket-art" viewBox="0 0 64 56" aria-hidden="true">
+      <path d="M14 22h36l-4 28a4 4 0 01-4 3H22a4 4 0 01-4-3z" fill="#d9a86a" stroke="#b9824a" strokeWidth="2" />
+      <path d="M18 30h28M19 38h26M22 46h20" stroke="#b9824a" strokeWidth="1.6" />
+      <path d="M22 22a10 10 0 0120 0" fill="none" stroke="#b9824a" strokeWidth="2.5" />
+      <circle cx="26" cy="20" r="5" fill="#e8503a" /><circle cx="36" cy="19" r="5" fill="#ef8a2b" />
+      <circle cx="31" cy="14" r="4.5" fill="#f4c734" />
+      {count > 0 && <text x="52" y="16" fontSize="15" fontWeight="800" fill="#c1583f" textAnchor="middle">{count}</text>}
+    </svg>
+  )
+}
+
 /**
  * 作物分阶段：stage 0 埋土，1 破土小芽，2 长叶，3 开花，4 结果。
  * maxStage 为成熟所需浇水次数，用于把浇水进度映射到阶段。

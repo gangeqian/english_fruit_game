@@ -234,6 +234,8 @@ export interface FarmPlot {
   crop: CropId | null
   waterCount: number
   ready: boolean
+  /** 是否已翻土：空地要先翻土才能播种（v6 新增，旧地块自动补齐） */
+  tilled: boolean
 }
 
 export interface FarmSave {
@@ -250,6 +252,8 @@ export interface FarmSave {
   plots: FarmPlot[]
   /** 已开垦地块数 */
   landUnlocked: number
+  /** 果篮：收获的作物先存这里，可集中卖出换星（v6 新增） */
+  basket: Partial<Record<CropId, number>>
   totalEggs: number
   totalHarvest: number
 }

@@ -726,7 +726,30 @@ ul { margin: 0; padding: 0; list-style: none; }
 /* ===== 农场与牧场 ===== */
 .farm-entry { background: #fff6e2; border-color: #f4d99a; }
 .farm-main { display: flex; flex-direction: column; gap: 12px; }
-.farm-resources { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.farm-resources { display: grid; grid-template-columns: repeat(auto-fit, minmax(72px, 1fr)); gap: 6px; }
+.farm-tabs { display: flex; gap: 8px; }
+.farm-tab {
+  flex: 1; padding: 11px; border: 2px solid var(--line); border-radius: 14px;
+  background: var(--card); font-weight: 800; font-size: 15px; color: var(--muted);
+}
+.farm-tab.active { background: #eaf7d9; border-color: var(--leaf); color: var(--ink); }
+.farm-tab-viewport { overflow: hidden; border-radius: 4px; }
+.farm-tab-pane { display: flex; flex-direction: column; gap: 12px; }
+.farm-tab-pane.slide-left { animation: farm-slide-left .26s ease; }
+.farm-tab-pane.slide-right { animation: farm-slide-right .26s ease; }
+@keyframes farm-slide-left {
+  from { transform: translateX(28px); opacity: .3; }
+  to { transform: translateX(0); opacity: 1; }
+}
+@keyframes farm-slide-right {
+  from { transform: translateX(-28px); opacity: .3; }
+  to { transform: translateX(0); opacity: 1; }
+}
+.farm-panel {
+  background: var(--card); border: 2px solid var(--line); border-radius: 16px; padding: 12px;
+  display: flex; flex-direction: column; gap: 10px;
+}
+.farm-swipe-hint { font-size: 11px; color: var(--muted); text-align: center; margin: 0; }
 .res-chip {
   display: flex; flex-direction: column; align-items: center; gap: 2px;
   background: var(--card); border: 2px solid var(--line); border-radius: 14px; padding: 8px 2px;
@@ -736,6 +759,7 @@ ul { margin: 0; padding: 0; list-style: none; }
 .res-emoji { font-size: 18px; line-height: 1; height: 24px; }
 .res-emoji .egg-icon { width: 20px; height: 24px; vertical-align: middle; }
 .res-emoji .wool-icon { width: 22px; height: 22px; vertical-align: middle; }
+.res-emoji .basket-art { width: 30px; height: 26px; vertical-align: middle; }
 .farm-world {
   position: relative; height: 150px; border: 3px solid #d9c9a8; border-radius: 18px; overflow: hidden;
 }
@@ -820,15 +844,32 @@ ul { margin: 0; padding: 0; list-style: none; }
 .exchange-btn .wool-icon { width: 22px; height: 22px; }
 .egg-icon { display: inline-block; width: 26px; height: 32px; vertical-align: middle; }
 .wool-icon { display: inline-block; width: 26px; height: 26px; vertical-align: middle; }
+.basket-card {
+  background: #fff8ec; border: 2px solid #f0c46a; border-radius: 14px; padding: 10px 12px;
+}
+.basket-head { display: flex; align-items: center; gap: 10px; }
+.basket-head .basket-art { width: 46px; height: 42px; flex: none; }
+.basket-head > div { display: flex; flex-direction: column; flex: 1; }
+.basket-head strong { font-size: 14px; }
+.basket-head small { font-size: 10px; color: var(--muted); }
+.basket-items { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.basket-item {
+  display: flex; align-items: center; gap: 2px; font-size: 11px; font-weight: 800;
+  background: var(--card); border-radius: 10px; padding: 3px 7px 3px 3px;
+}
+.basket-item .crop-art { width: 28px; height: 28px; }
+.mini-btn:disabled { opacity: .45; cursor: default; }
 .field-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 .field-plot {
   position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px;
-  background: #a9744e; border: 3px solid #8b5e3c; border-radius: 14px; padding: 8px 4px; min-height: 128px;
+  background: #a9744e; border: 3px solid #8b5e3c; border-radius: 14px; padding: 8px 4px; min-height: 138px;
 }
-.field-plot.ready { box-shadow: 0 0 0 3px #ffd23d inset; }
+.field-plot.ready { box-shadow: 0 0 0 3px #ffd23d inset; background: #b98a5e; }
 .field-plot strong { font-size: 12px; color: #fff8ec; }
 .field-plot small { font-size: 10px; color: #f3e3cf; }
 .crop-art { width: 62px; height: 62px; }
+.crop-art.tilled-soil, .crop-art.wild-soil { width: 66px; height: 66px; }
+.basket-art text { font-family: inherit; }
 .seed-menu {
   position: absolute; z-index: 5; left: 50%; transform: translateX(-50%); bottom: 36px;
   width: 180px; background: var(--card); border: 2px solid var(--line);
