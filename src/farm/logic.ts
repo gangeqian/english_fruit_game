@@ -15,6 +15,7 @@ export function createInitialFarm(): FarmSave {
     water: 0,
     commonEggs: 0,
     goldenEggs: 0,
+    wool: 0,
     animals: [],
     plots: Array.from({ length: MAX_LAND }, () => ({ crop: null, waterCount: 0, ready: false })),
     landUnlocked: 1,
@@ -47,7 +48,8 @@ export function migrateFarm(raw: Partial<FarmSave> | undefined): FarmSave {
     water: Math.max(0, Number(raw.water) || 0),
     commonEggs: Math.max(0, Number(raw.commonEggs) || 0),
     goldenEggs: Math.max(0, Number(raw.goldenEggs) || 0),
-    animals,
+    wool: Math.max(0, Number(raw.wool) || 0),
+    animals: animals.map((a) => ({ ...a, pendingWool: Math.max(0, Number(a.pendingWool) || 0) })),
     plots,
     landUnlocked: Math.min(MAX_LAND, Math.max(1, Number(raw.landUnlocked) || 1)),
     totalEggs: Math.max(0, Number(raw.totalEggs) || 0),
@@ -88,31 +90,40 @@ export function buyAnimal(farm: FarmSave, type: AnimalId, stars: number, uid: st
   return {
     farm: {
       ...farm,
-      animals: [...farm.animals, { uid, type, feedCount: 0, grown: false, pendingCommon: 0, pendingGolden: 0 }],
+      animals: [...farm.animals, { uid, type, feedCount: 0, grown: false, pendingCommon: 0, pendingGolden: 0, pendingWool: 0 }],
     },
     cost: def.price,
   }
 }
 
 /** 喂一只动物：扣 1 饲料，掷蛋并累加成长；不足饲料返回 null */
-export function feedAnimal(farm: FarmSave, uid: string, random: number): { farm: FarmSave; egg: EggKind | null; grew: boolean } | null {
+export function feedAnimal(farm: FarmSave, uid: string, random: number): { farm: FarmSave; egg: EggKind | null; grew: boolean; produced: number } | null {
   if (farm.feed < 1) return null
   const idx = farm.animals.findIndex((a) => a.uid === uid)
   if (idx < 0) return null
   const before = farm.animals[idx]
   const wasGrown = before.grown
   const feedCount = before.feedCount + 1
+  const def = animalDef(before.type)
   const after: OwnedAnimal = {
     ...before,
     feedCount,
-    grown: wasGrown || feedCount >= animalDef(before.type).growNeed,
+    grown: wasGrown || feedCount >= def.growNeed,
   }
   // 成长当次也按新概率结算，让孩子立刻看到变化
-  const egg = rollEgg(after, random)
-  if (egg === 'common') after.pendingCommon += 1
-  else if (egg === 'golden') after.pendingGolden += 1
+  let egg: EggKind | null = null
+  if (def.product === 'egg') {
+    egg = rollEgg(after, random)
+    if (egg === 'common') after.pendingCommon += 1
+    else if (egg === 'golden') after.pendingGolden += 1
+  } else if (def.product === 'wool') {
+    // 羊每次喂食都有羊毛，长大前普通羊毛，长大后按随机数决定金羊毛
+    after.pendingWool += after.grown && random < def.goldenRate ? 2 : 1
+  }
+  // 猪只长肉，不出产物
   const animals = [...farm.animals]
   animals[idx] = after
+  const produced = egg ? 1 : def.product === 'wool' ? after.pendingWool - before.pendingWool : 0
   return {
     farm: {
       ...farm,
@@ -122,6 +133,7 @@ export function feedAnimal(farm: FarmSave, uid: string, random: number): { farm:
     },
     egg,
     grew: !wasGrown && after.grown,
+    produced,
   }
 }
 
@@ -130,14 +142,15 @@ export function collectEggs(farm: FarmSave, uid: string): FarmSave | null {
   const idx = farm.animals.findIndex((a) => a.uid === uid)
   if (idx < 0) return null
   const animal = farm.animals[idx]
-  if (animal.pendingCommon === 0 && animal.pendingGolden === 0) return null
+  if (animal.pendingCommon === 0 && animal.pendingGolden === 0 && animal.pendingWool === 0) return null
   const animals = [...farm.animals]
-  animals[idx] = { ...animal, pendingCommon: 0, pendingGolden: 0 }
+  animals[idx] = { ...animal, pendingCommon: 0, pendingGolden: 0, pendingWool: 0 }
   return {
     ...farm,
     animals,
     commonEggs: farm.commonEggs + animal.pendingCommon,
     goldenEggs: farm.goldenEggs + animal.pendingGolden,
+    wool: farm.wool + animal.pendingWool,
   }
 }
 
@@ -202,6 +215,25 @@ export function sellEggs(farm: FarmSave, kind: EggKind): { farm: FarmSave; stars
     farm: { ...farm, goldenEggs: farm.goldenEggs - 1 },
     stars: 15,
     feed: 0,
+  }
+}
+
+/** 羊毛换星星：3 团羊毛换 8 星 */
+export function sellWool(farm: FarmSave): { farm: FarmSave; stars: number } | null {
+  if (farm.wool < 3) return null
+  return {
+    farm: { ...farm, wool: farm.wool - 3 },
+    stars: 8,
+  }
+}
+
+/** 小猪长大出栏：移除猪并换星星，需已长大 */
+export function sellPig(farm: FarmSave, uid: string): { farm: FarmSave; stars: number } | null {
+  const animal = farm.animals.find((a) => a.uid === uid)
+  if (!animal || animal.type !== 'pig' || !animal.grown) return null
+  return {
+    farm: { ...farm, animals: farm.animals.filter((a) => a.uid !== uid) },
+    stars: animalDef('pig').sellValue,
   }
 }
 

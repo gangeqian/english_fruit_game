@@ -12,6 +12,8 @@ import {
   rollEgg,
   roundRewards,
   sellEggs,
+  sellPig,
+  sellWool,
   unlockLand,
   waterCrop,
 } from '../src/farm/logic'
@@ -20,7 +22,7 @@ import { createInitialSave, migrateSave } from '../src/platform/storage'
 import { settleRound } from '../src/platform/rewards'
 
 function animal(type: OwnedAnimal['type'], over: Partial<OwnedAnimal> = {}): OwnedAnimal {
-  return { uid: 'a1', type, feedCount: 0, grown: false, pendingCommon: 0, pendingGolden: 0, ...over }
+  return { uid: 'a1', type, feedCount: 0, grown: false, pendingCommon: 0, pendingGolden: 0, pendingWool: 0, ...over }
 }
 
 describe('农场逻辑', () => {
@@ -40,9 +42,10 @@ describe('农场逻辑', () => {
     expect(rollEgg(grown, line)).toBe('golden')
   })
 
-  it('各种动物金蛋率递增，且概率总和不超 1', () => {
+  it('产蛋动物金蛋率递增，且概率总和不超 1', () => {
+    const eggLayers = ANIMAL_DEFS.filter((d) => d.product === 'egg')
     let lastGolden = 0
-    for (const def of ANIMAL_DEFS) {
+    for (const def of eggLayers) {
       expect(def.goldenRate).toBeGreaterThan(lastGolden)
       lastGolden = def.goldenRate
       expect(def.commonRate + def.goldenRate).toBeLessThanOrEqual(1)
@@ -152,6 +155,43 @@ describe('农场逻辑', () => {
     expect(next.farm!.water).toBe(2)
     expect(settlement.feedEarned).toBe(3)
     expect(settlement.waterEarned).toBe(2)
+  })
+
+  it('羊喂食产羊毛，收起来进库存', () => {
+    let farm = { ...createInitialFarm(), feed: 5 }
+    farm = buyAnimal(farm, 'sheep', 100, 'sheep1')!.farm
+    const fed = feedAnimal(farm, 'sheep1', 0.5)!
+    expect(fed.egg).toBeNull()
+    expect(fed.produced).toBeGreaterThan(0)
+    farm = fed.farm
+    expect(farm.animals[0].pendingWool).toBeGreaterThan(0)
+    farm = collectEggs(farm, 'sheep1')!
+    expect(farm.wool).toBeGreaterThan(0)
+    expect(farm.animals[0].pendingWool).toBe(0)
+  })
+
+  it('羊毛攒够 3 团换 8 星，不足返回 null', () => {
+    const farm = createInitialFarm()
+    expect(sellWool(farm)).toBeNull()
+    expect(sellWool({ ...farm, wool: 3 })!.stars).toBe(8)
+  })
+
+  it('小猪长大才能出栏，出栏移除猪并给 60 星', () => {
+    const young = { ...createInitialFarm(), animals: [animal('pig', { grown: false })] }
+    expect(sellPig(young, 'a1')).toBeNull()
+    const grown = { ...createInitialFarm(), animals: [animal('pig', { grown: true })] }
+    const result = sellPig(grown, 'a1')!
+    expect(result.stars).toBe(60)
+    expect(result.farm.animals).toHaveLength(0)
+  })
+
+  it('猪喂食不下蛋，只累计成长', () => {
+    let farm = { ...createInitialFarm(), feed: 3 }
+    farm = buyAnimal(farm, 'pig', 100, 'pig1')!.farm
+    const fed = feedAnimal(farm, 'pig1', 0.01)!
+    expect(fed.egg).toBeNull()
+    expect(fed.produced).toBe(0)
+    expect(fed.farm.animals[0].feedCount).toBe(1)
   })
 
   it('存档版本升级到 v5 且农场字段存在', () => {

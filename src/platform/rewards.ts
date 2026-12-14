@@ -94,7 +94,7 @@ export function settleRound(
 
   // 农场资源：每局按表现产出饲料与浇水机会，驱动牧场与农田循环
   const farmGain = roundRewards(total > 0 ? correct / total : 0)
-  const farmBase = save.farm ?? { feed: 0, water: 0, commonEggs: 0, goldenEggs: 0, animals: [], plots: [], landUnlocked: 1, totalEggs: 0, totalHarvest: 0 }
+  const farmBase = save.farm ?? { feed: 0, water: 0, commonEggs: 0, goldenEggs: 0, wool: 0, animals: [], plots: [], landUnlocked: 1, totalEggs: 0, totalHarvest: 0 }
   next.farm = {
     ...farmBase,
     feed: farmBase.feed + farmGain.feed,

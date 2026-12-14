@@ -189,7 +189,7 @@ export const EGG_COLLECTIBLES = [
 ] as const
 
 // ===== 农场与牧场 =====
-export type AnimalId = 'chicken' | 'duck' | 'goose'
+export type AnimalId = 'chicken' | 'duck' | 'goose' | 'sheep' | 'pig'
 export type CropId = 'carrot' | 'corn' | 'strawberry' | 'apple'
 export type EggKind = 'common' | 'golden'
 
@@ -203,6 +203,10 @@ export interface AnimalDef {
   goldenRate: number
   /** 喂多少次长大 */
   growNeed: number
+  /** 出栏换星数；仅猪使用，其它动物为 0 */
+  sellValue: number
+  /** 产物类型：蛋、羊毛或出栏 */
+  product: 'egg' | 'wool' | 'meat'
 }
 
 export interface CropDef {
@@ -222,6 +226,8 @@ export interface OwnedAnimal {
   /** 待收的普通蛋与金蛋 */
   pendingCommon: number
   pendingGolden: number
+  /** 待剪的羊毛（羊专用） */
+  pendingWool: number
 }
 
 export interface FarmPlot {
@@ -238,6 +244,8 @@ export interface FarmSave {
   /** 蛋库存 */
   commonEggs: number
   goldenEggs: number
+  /** 羊毛库存 */
+  wool: number
   animals: OwnedAnimal[]
   plots: FarmPlot[]
   /** 已开垦地块数 */
@@ -247,9 +255,11 @@ export interface FarmSave {
 }
 
 export const ANIMAL_DEFS: AnimalDef[] = [
-  { id: 'chicken', name: '小鸡', price: 12, commonRate: 0.65, goldenRate: 0.08, growNeed: 6 },
-  { id: 'duck', name: '小鸭', price: 20, commonRate: 0.72, goldenRate: 0.15, growNeed: 8 },
-  { id: 'goose', name: '小鹅', price: 32, commonRate: 0.78, goldenRate: 0.22, growNeed: 10 },
+  { id: 'chicken', name: '小鸡', price: 12, commonRate: 0.65, goldenRate: 0.08, growNeed: 6, sellValue: 0, product: 'egg' },
+  { id: 'duck', name: '小鸭', price: 20, commonRate: 0.72, goldenRate: 0.15, growNeed: 8, sellValue: 0, product: 'egg' },
+  { id: 'goose', name: '小鹅', price: 32, commonRate: 0.78, goldenRate: 0.22, growNeed: 10, sellValue: 0, product: 'egg' },
+  { id: 'sheep', name: '小羊', price: 40, commonRate: 0.85, goldenRate: 0.12, growNeed: 10, sellValue: 0, product: 'wool' },
+  { id: 'pig', name: '小猪', price: 36, commonRate: 0, goldenRate: 0, growNeed: 12, sellValue: 60, product: 'meat' },
 ]
 
 export const CROP_DEFS: CropDef[] = [
