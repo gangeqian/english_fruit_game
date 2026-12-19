@@ -1,9 +1,12 @@
 import { useRef, useState } from 'react'
-import type { DecorId, SaveData } from '../types'
+import type { DecorId, FruitTreeId, SaveData } from '../types'
 import { EGG_COLLECTIBLES } from '../types'
-import { buyDecor, placeDecor, removeDecor, unlockOrchardByStars } from '../platform/rewards'
-import { SHOP_ITEMS } from '../types'
+import {
+  buyDecor, buyFruitTree, placeDecor, plantTree, removeDecor, removeTree, unlockOrchardByStars,
+} from '../platform/rewards'
+import { FRUIT_TREES, SHOP_ITEMS } from '../types'
 import { DecorArt, OrchardSceneArt } from '../components/Art'
+import { FruitTreeArt } from '../components/ZooArt'
 import { familiarCount } from '../learning/records'
 import { ORCHARD_THEMES, isOrchardUnlocked } from '../data/orchards'
 
@@ -15,8 +18,10 @@ interface Props {
 
 export default function MyOrchard({ save, onSave, onBack }: Props) {
   const [picked, setPicked] = useState<DecorId | null>(null)
+  const [pickedTree, setPickedTree] = useState<FruitTreeId | null>(null)
   const [spinning, setSpinning] = useState<number | null>(null)
   const [activeSlot, setActiveSlot] = useState<number | null>(null)
+  const [activeTreeSlot, setActiveTreeSlot] = useState<number | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
 
   const familiar = familiarCount(save.records)
@@ -147,6 +152,29 @@ export default function MyOrchard({ save, onSave, onBack }: Props) {
     showNotice('买好了，放进库存啦')
   }
 
+  const handleBuyTree = (id: FruitTreeId) => {
+    const def = FRUIT_TREES.find((t) => t.id === id)!
+    const next = buyFruitTree(save, id)
+    if (next === save) {
+      showNotice(save.stars < def.price ? '星星还不够，再去玩一局吧' : '购买失败')
+      return
+    }
+    onSave(next)
+    showNotice(`${def.name} 买好了，点一个树坑种下`)
+  }
+
+  const handleTreeSlot = (slot: number) => {
+    if (pickedTree) {
+      onSave(plantTree(save, pickedTree, slot))
+      setPickedTree(null)
+      showNotice(`${FRUIT_TREES.find((t) => t.id === pickedTree)!.name} 种好啦`)
+      return
+    }
+    if (save.treePlacements[slot]) {
+      setActiveTreeSlot((cur) => (cur === slot ? null : slot))
+    }
+  }
+
   const handleUnlockOrchard = (id: number) => {
     const theme = ORCHARD_THEMES.find((t) => t.id === id)
     if (!theme || isUnlocked(theme)) return
@@ -225,8 +253,44 @@ export default function MyOrchard({ save, onSave, onBack }: Props) {
                 </div>
               ))}
             </div>
+            <div className="tree-pits">
+              {save.treePlacements.map((tree, i) => (
+                <div
+                  key={i}
+                  className={`tree-pit ${pickedTree ? 'ready' : ''} ${tree ? 'planted' : ''}`}
+                  onClick={() => handleTreeSlot(i)}
+                  role="button"
+                  tabIndex={0}
+                  onKeyDown={(e) => { if (e.key === 'Enter') handleTreeSlot(i) }}
+                  aria-label={tree ? `树坑 ${i + 1}，${FRUIT_TREES.find((t) => t.id === tree)!.name}` : `空树坑 ${i + 1}`}
+                >
+                  {tree ? (
+                    <>
+                      <FruitTreeArt tree={tree} />
+                      {activeTreeSlot === i && (
+                        <button
+                          className="slot-remove"
+                          onClick={(e) => {
+                            e.stopPropagation()
+                            onSave(removeTree(save, i))
+                            setActiveTreeSlot(null)
+                          }}
+                          aria-label="挖掉这棵树"
+                        >挖掉</button>
+                      )}
+                    </>
+                  ) : (
+                    <span className="pit-mark" aria-hidden="true">✚</span>
+                  )}
+                </div>
+              ))}
+            </div>
             <p className="scene-tip">
-              {picked ? `点一个位置放下${allDecorNames[picked]}` : '在果园上左右滑动换果园，点装饰再点位置摆放'}
+              {pickedTree
+                ? `点一个树坑种下${FRUIT_TREES.find((t) => t.id === pickedTree)!.name}`
+                : picked
+                  ? `点一个位置放下${allDecorNames[picked]}`
+                  : '左右滑动换果园 · 点装饰或果树再点位置摆放'}
             </p>
             {notice && <div className="toast" role="status">{notice}</div>}
           </section>
@@ -245,23 +309,41 @@ export default function MyOrchard({ save, onSave, onBack }: Props) {
 
         <section className="inventory-section">
           <h3>我的库存</h3>
-          {save.inventory.length === 0 ? (
-            <p className="empty-note">还没有装饰，去下面商店看看，或者完成一局领礼物</p>
+          {save.inventory.length === 0 && save.treeInventory.length === 0 ? (
+            <p className="empty-note">还没有装饰和果树，去下面商店看看，或者完成一局领礼物</p>
           ) : (
-            <div className="decor-grid">
-              {save.inventory.map((id) => (
-                <button
-                  key={id}
-                  className={`decor-tile ${picked === id ? 'picked' : ''}`}
-                  draggable
-                  onDragStart={(e) => e.dataTransfer.setData('text/plain', id)}
-                  onClick={() => setPicked(picked === id ? null : id)}
-                >
-                  <DecorArt id={id} />
-                  <strong>{allDecorNames[id]}</strong>
-                </button>
-              ))}
-            </div>
+            <>
+              {save.inventory.length > 0 && (
+                <div className="decor-grid">
+                  {save.inventory.map((id) => (
+                    <button
+                      key={id}
+                      className={`decor-tile ${picked === id ? 'picked' : ''}`}
+                      draggable
+                      onDragStart={(e) => e.dataTransfer.setData('text/plain', id)}
+                      onClick={() => { setPicked(picked === id ? null : id); setPickedTree(null) }}
+                    >
+                      <DecorArt id={id} />
+                      <strong>{allDecorNames[id]}</strong>
+                    </button>
+                  ))}
+                </div>
+              )}
+              {save.treeInventory.length > 0 && (
+                <div className="decor-grid tree-inventory">
+                  {save.treeInventory.map((tree, i) => (
+                    <button
+                      key={`${tree}-${i}`}
+                      className={`decor-tile ${pickedTree === tree ? 'picked' : ''}`}
+                      onClick={() => { setPickedTree(pickedTree === tree ? null : tree); setPicked(null) }}
+                    >
+                      <FruitTreeArt tree={tree} />
+                      <strong>{FRUIT_TREES.find((t) => t.id === tree)!.name}</strong>
+                    </button>
+                  ))}
+                </div>
+              )}
+            </>
           )}
         </section>
 
@@ -287,6 +369,27 @@ export default function MyOrchard({ save, onSave, onBack }: Props) {
               )
             })}
           </div>
+        </section>
+
+        <section className="shop-section fruit-shop-section">
+          <div className="section-row-head">
+            <h3>果树商店</h3>
+            <span className="swipe-cue">左右滑动看全部 ›</span>
+          </div>
+          <div className="shop-scroll">
+            {FRUIT_TREES.map((item) => (
+              <button
+                key={item.id}
+                className={`shop-tile ${save.stars < item.price ? 'poor' : ''}`}
+                onClick={() => handleBuyTree(item.id)}
+              >
+                <FruitTreeArt tree={item.id} />
+                <strong>{item.name}</strong>
+                <span className="price">★ {item.price}</span>
+              </button>
+            ))}
+          </div>
+          <p className="fact-tip">买下的果树点上面树坑种下，能随时挖掉换别的</p>
         </section>
 
         <section className="collection-section">

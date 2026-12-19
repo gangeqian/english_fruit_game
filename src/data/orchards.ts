@@ -2,6 +2,7 @@
 export type OrchardSignature =
   | 'butterfly' | 'petals' | 'sunflowers' | 'leaves' | 'snow' | 'stars' | 'rainbow'
   | 'mist' | 'candy' | 'seaside' | 'dusk' | 'aurora'
+  | 'bamboo' | 'desert' | 'pasture' | 'blossom'
 
 export interface OrchardTheme {
   id: number
@@ -146,6 +147,46 @@ export const ORCHARD_THEMES: OrchardTheme[] = [
     sun: '#e8fff4', sunGlow: '#c8f5e0', cloud: '#9fb8dc',
     canopy: ['#2b5048', '#356052', '#407060'],
     signature: 'aurora',
+  },
+  {
+    id: 12, name: '竹林果园', badge: '🎋', unlockAt: 1200, starPrice: 440,
+    skyTop: '#d7efd9', skyBottom: '#f0f8dc',
+    grassTop: '#9ed17a', grassBottom: '#79b45e',
+    hill: '#b3d49a', hillNear: '#9ac684',
+    forest: ['#6fae5e', '#639f54', '#578f4a'],
+    sun: '#fff3b8', sunGlow: '#ffec9e', cloud: '#f7fdf2',
+    canopy: ['#4f9e46', '#5fae52', '#6fbe60'],
+    signature: 'bamboo',
+  },
+  {
+    id: 13, name: '沙漠绿洲', badge: '🏜️', unlockAt: 1400, starPrice: 480,
+    skyTop: '#ffe0a8', skyBottom: '#fff2d4',
+    grassTop: '#e8cf8e', grassBottom: '#d9b96d',
+    hill: '#e7c184', hillNear: '#d9ac6c',
+    forest: ['#9fbf72', '#8fae64', '#7f9e56'],
+    sun: '#fff6c0', sunGlow: '#ffec9a', cloud: '#fff8e8',
+    canopy: ['#5f9e52', '#6fae5e', '#7fbe6e'],
+    signature: 'desert',
+  },
+  {
+    id: 14, name: '星空牧场', badge: '🌠', unlockAt: 1600, starPrice: 520,
+    skyTop: '#241a4d', skyBottom: '#5a3a7a',
+    grassTop: '#4a6b6a', grassBottom: '#35504f',
+    hill: '#4a3f70', hillNear: '#3e3560',
+    forest: ['#3a5a56', '#324e4a', '#2a423e'],
+    sun: '#fff4d8', sunGlow: '#ffe9b8', cloud: '#c0b0e0',
+    canopy: ['#3a6058', '#457064', '#50806e'],
+    signature: 'pasture',
+  },
+  {
+    id: 15, name: '花海果园', badge: '🌷', unlockAt: 1800, starPrice: 560,
+    skyTop: '#ffe0ef', skyBottom: '#fff6e0',
+    grassTop: '#b6e59a', grassBottom: '#92d074',
+    hill: '#d6e6ac', hillNear: '#c0d99d',
+    forest: ['#a9d894', '#9bcd86', '#8cbd78'],
+    sun: '#fff0b0', sunGlow: '#ffe49e', cloud: '#fffafc',
+    canopy: ['#f2a0c2', '#f7b6d2', '#facde0'],
+    signature: 'blossom',
   },
 ]
 

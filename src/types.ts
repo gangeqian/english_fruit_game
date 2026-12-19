@@ -320,6 +320,12 @@ export interface SaveData {
   activeOrchard: number
   /** 用星星提前解锁的果园主题 id（v6 新增，旧存档自动补齐） */
   starUnlockedOrchards: number[]
+  /** 已买下但还没种下的果树，可重复（v7 新增） */
+  treeInventory: FruitTreeId[]
+  /** 果园地面树坑里种的果树，null 表示空坑（v7 新增） */
+  treePlacements: (FruitTreeId | null)[]
+  /** 动物园子存档（v7 新增，旧存档自动补齐） */
+  zoo?: ZooSave
   /** 已结算的 roundId，用于幂等 */
   settledRounds: string[]
   lastRoundWordIds: string[]
@@ -333,6 +339,88 @@ export interface SaveData {
   /** 农场与牧场子存档（v5 新增，旧存档自动补齐） */
   farm?: FarmSave
 }
+
+// ===== 动物园 =====
+export type ZooAnimalId =
+  | 'giraffe' | 'elephant' | 'zebra' | 'lion' | 'kangaroo'
+  | 'panda' | 'monkey' | 'fox' | 'tiger' | 'deer'
+  | 'penguin' | 'polarBear' | 'peacock'
+export type ZooHabitat = 'grassland' | 'forest' | 'polar' | 'wetland'
+
+export interface ZooAnimalDef {
+  id: ZooAnimalId
+  name: string
+  price: number
+  habitat: ZooHabitat
+  /** 一句话小知识 */
+  fact: string
+}
+
+/** 13 种野生动物，价格递增，分属四个展区 */
+export const ZOO_ANIMALS: ZooAnimalDef[] = [
+  { id: 'deer', name: '小鹿', price: 12, habitat: 'forest', fact: '小鹿身上的白斑像太阳的光点' },
+  { id: 'fox', name: '小狐狸', price: 16, habitat: 'forest', fact: '狐狸的尾巴又大又蓬松，冬天当围巾' },
+  { id: 'penguin', name: '小企鹅', price: 20, habitat: 'polar', fact: '企鹅走路摇摇摆摆，却游得飞快' },
+  { id: 'monkey', name: '小猴子', price: 24, habitat: 'forest', fact: '猴子会用尾巴勾住树枝荡来荡去' },
+  { id: 'peacock', name: '孔雀', price: 30, habitat: 'wetland', fact: '孔雀开屏时，尾巴像一把彩色扇子' },
+  { id: 'zebra', name: '斑马', price: 36, habitat: 'grassland', fact: '每只斑马的条纹都不一样' },
+  { id: 'kangaroo', name: '袋鼠', price: 44, habitat: 'grassland', fact: '袋鼠妈妈把宝宝装进胸前的口袋' },
+  { id: 'tiger', name: '小老虎', price: 55, habitat: 'forest', fact: '老虎的条纹是天生的伪装衣' },
+  { id: 'polarBear', name: '北极熊', price: 68, habitat: 'polar', fact: '北极熊的毛其实是透明的' },
+  { id: 'giraffe', name: '长颈鹿', price: 80, habitat: 'grassland', fact: '长颈鹿的脖子有 7 块骨头，和人一样多' },
+  { id: 'elephant', name: '大象', price: 95, habitat: 'grassland', fact: '大象用长鼻子喝水，还能喷水洗澡' },
+  { id: 'panda', name: '大熊猫', price: 120, habitat: 'forest', fact: '熊猫每天要啃掉一大堆竹子' },
+  { id: 'lion', name: '狮子', price: 150, habitat: 'grassland', fact: '狮子爱睡午觉，一天能睡二十小时' },
+]
+
+export const ZOO_HABITATS: { id: ZooHabitat; name: string; badge: string }[] = [
+  { id: 'grassland', name: '草原区', badge: '🌾' },
+  { id: 'forest', name: '森林区', badge: '🌲' },
+  { id: 'polar', name: '极地区', badge: '❄️' },
+  { id: 'wetland', name: '水岸区', badge: '💧' },
+]
+
+export interface OwnedZooAnimal {
+  uid: string
+  type: ZooAnimalId
+  /** 亲密度 0 到 10，满 10 可合影换星 */
+  affection: number
+}
+
+export interface ZooSave {
+  animals: OwnedZooAnimal[]
+  /** 累计喂食次数 */
+  totalFeed: number
+}
+
+// ===== 果园可种果树 =====
+export type FruitTreeId =
+  | 'appleTree' | 'orangeTree' | 'pearTree' | 'peachTree'
+  | 'cherryTree' | 'persimmonTree' | 'pomegranateTree' | 'grapeTree'
+
+export interface FruitTreeDef {
+  id: FruitTreeId
+  name: string
+  price: number
+  /** 果实主色与点缀色 */
+  fruitColor: string
+  fruitAlt: string
+}
+
+/** 8 种可买可种的果树，价格递增 */
+export const FRUIT_TREES: FruitTreeDef[] = [
+  { id: 'appleTree', name: '苹果树', price: 15, fruitColor: '#ff5b47', fruitAlt: '#ff8a6a' },
+  { id: 'orangeTree', name: '橘子树', price: 20, fruitColor: '#ffa32e', fruitAlt: '#ffc45e' },
+  { id: 'pearTree', name: '梨树', price: 26, fruitColor: '#d9d24a', fruitAlt: '#ece57a' },
+  { id: 'peachTree', name: '桃树', price: 34, fruitColor: '#ff9bb3', fruitAlt: '#ffc0d0' },
+  { id: 'cherryTree', name: '樱桃树', price: 44, fruitColor: '#e8365d', fruitAlt: '#ff6f8d' },
+  { id: 'persimmonTree', name: '柿子树', price: 56, fruitColor: '#f5822a', fruitAlt: '#ffab5c' },
+  { id: 'pomegranateTree', name: '石榴树', price: 70, fruitColor: '#d8304f', fruitAlt: '#f2637a' },
+  { id: 'grapeTree', name: '葡萄架', price: 88, fruitColor: '#8e4bc9', fruitAlt: '#b47ce0' },
+]
+
+/** 果园地面可种果树的坑位数 */
+export const TREE_SLOTS = 4
 
 // ===== 游戏注册表 =====
 export interface GameDefinition {

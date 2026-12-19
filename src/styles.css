@@ -928,6 +928,90 @@ ul { margin: 0; padding: 0; list-style: none; }
   display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap;
   background: #eaf7d9; border-radius: 12px; padding: 8px; font-size: 12px; font-weight: 800;
 }
+
+/* ===== 果园树坑与果树商店 ===== */
+.tree-pits {
+  position: absolute; left: 10px; right: 10px; bottom: 46px;
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; z-index: 2;
+}
+.tree-pit {
+  position: relative; min-height: 96px; display: grid; place-items: end center;
+  cursor: pointer; background: transparent;
+}
+.tree-pit .fruit-tree-art { width: 82px; height: 82px; filter: drop-shadow(0 5px 3px rgba(50,70,35,.3)); }
+.pit-mark {
+  width: 22px; height: 22px; border-radius: 50%; margin-bottom: 14px;
+  display: grid; place-items: center; font-size: 14px; color: #7a5a34;
+  background: rgba(139,94,60,.5); border: 2px dashed rgba(255,255,255,.6);
+  transition: transform .15s, background .15s;
+}
+.tree-pit.ready .pit-mark {
+  background: #fff2cf; color: #b9731f; transform: scale(1.2);
+  box-shadow: 0 0 0 4px rgba(255,214,110,.45); animation: dotPulse 1.1s ease-in-out infinite;
+}
+.tree-pit .slot-remove { top: 4px; }
+.tree-inventory { margin-top: 8px; }
+.fact-tip { font-size: 11px; color: var(--muted); text-align: center; margin: 8px 0 0; line-height: 1.5; }
+
+/* ===== 动物园 ===== */
+.zoo-main { display: flex; flex-direction: column; gap: 12px; flex: 1; }
+.zoo-resources { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.zoo-tabs { display: flex; gap: 6px; }
+.zoo-tab {
+  flex: 1; padding: 9px 2px; border: 2px solid var(--line); border-radius: 13px;
+  background: var(--card); font-weight: 800; font-size: 12px; color: var(--muted);
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
+}
+.zoo-tab span { font-size: 17px; line-height: 1; }
+.zoo-tab.active { background: #eaf7d9; border-color: var(--leaf); color: var(--ink); }
+.zoo-exhibit {
+  position: relative; display: flex; align-items: center; gap: 4px;
+  border: 3px solid #b7d99a; border-radius: 20px; padding: 8px 4px;
+  background: #eaf7d9; touch-action: pan-y; overflow: hidden;
+}
+.zoo-exhibit .orchard-arrow { width: 32px; height: 32px; flex-basis: 32px; font-size: 20px; }
+.zoo-exhibit-inner {
+  position: relative; flex: 1; min-width: 0; border-radius: 14px; overflow: hidden;
+  min-height: 210px; background: #bfe6f7;
+}
+.habitat-art { position: absolute; inset: 0; width: 100%; height: 100%; }
+.zoo-exhibit-head {
+  position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center;
+  padding: 8px 4px 2px; text-shadow: 0 1px 3px rgba(255,255,255,.9);
+}
+.zoo-exhibit-head strong { font-size: 15px; color: #2f5b2a; }
+.zoo-exhibit-head small { font-size: 10px; color: #4a6b3a; }
+.zoo-animals {
+  position: relative; z-index: 2; display: flex; flex-wrap: wrap;
+  gap: 6px; justify-content: center; align-items: flex-end; padding: 4px 6px 10px;
+  min-height: 150px;
+}
+.zoo-empty {
+  align-self: center; color: #3f5b2e; font-weight: 700; font-size: 12px;
+  background: rgba(255,255,255,.8); padding: 8px 14px; border-radius: 16px; text-align: center;
+}
+.zoo-animal {
+  display: flex; flex-direction: column; align-items: center; gap: 1px;
+  background: rgba(255,255,255,.88); border: 2px solid #e0d2b4; border-radius: 14px;
+  padding: 4px 6px; min-width: 84px; box-shadow: 0 4px 10px rgba(0,0,0,.1);
+}
+/* 只让动物图形溜达，按钮保持稳定方便点击 */
+.zoo-animal-art { width: 64px; height: 64px; animation: zoo-wander 3.2s ease-in-out infinite; }
+.zoo-animal.just-fed .zoo-animal-art { animation: animal-hop .42s ease; }
+@keyframes zoo-wander {
+  0%, 100% { transform: translateX(-5px) rotate(-2deg); }
+  50% { transform: translateX(5px) rotate(2deg); }
+}
+.zoo-animal-name { font-size: 11px; font-weight: 800; color: #4a3a28; display: flex; align-items: center; gap: 3px; }
+.full-badge { font-size: 8px; color: #fff; background: #f08a2e; padding: 1px 4px; border-radius: 6px; }
+.affection-track { width: 66px; height: 6px; background: #e8e0cf; border-radius: 6px; overflow: hidden; }
+.affection-track span { display: block; height: 100%; background: linear-gradient(90deg,#ffd23d,#f08a2e); border-radius: 6px; transition: width .3s; }
+.zoo-animal-actions { display: flex; gap: 4px; margin-top: 3px; }
+.zoo-shop-section {
+  background: var(--card); border: 2px solid var(--line); border-radius: 18px; padding: 12px;
+}
+.zoo-shop-section .shop-tile .zoo-animal-art { width: 56px; height: 56px; }
+.shop-tile.poor { opacity: .62; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;

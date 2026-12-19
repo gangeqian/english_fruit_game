@@ -17,11 +17,12 @@ interface Props {
   onStart: (level: Level, forceDefault: boolean, gameId: string) => void
   onOrchard: () => void
   onFarm: () => void
+  onZoo: () => void
   onBook: () => void
   onStorybook: () => void
 }
 
-export default function Home({ save, onStart, onBook, onOrchard, onFarm, onStorybook }: Props) {
+export default function Home({ save, onStart, onBook, onOrchard, onFarm, onZoo, onStorybook }: Props) {
   const [chosen, setChosen] = useState<Level | null>(null)
   const [gameIndex, setGameIndex] = useState(0)
   const level = chosen ?? save.lastLevel
@@ -126,6 +127,14 @@ export default function Home({ save, onStart, onBook, onOrchard, onFarm, onStory
             <span className="quick-text">
               <strong>我的农场</strong>
               <small>养鸡下蛋、种地收获</small>
+            </span>
+            <span className="chevron">›</span>
+          </button>
+          <button className="quick-card zoo-entry" onClick={onZoo}>
+            <span className="quick-icon">🦒</span>
+            <span className="quick-text">
+              <strong>我的动物园</strong>
+              <small>13 种动物 · 喂食合影</small>
             </span>
             <span className="chevron">›</span>
           </button>

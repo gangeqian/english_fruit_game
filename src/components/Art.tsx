@@ -864,6 +864,57 @@ function OrchardSignatureArt({ themeId }: { themeId: number }) {
       </g>
     )
   }
+  if (themeId === 12) { // 竹林：挺拔的竹子与竹叶
+    return (
+      <g className="sig-bamboo">
+        {[[46, 150], [92, 140], [318, 148], [366, 142]].map(([x, y], i) => (
+          <g key={i}>
+            <path d={`M${x} ${y}v-70`} stroke="#6fae5e" strokeWidth="6" />
+            <path d={`M${x} ${y - 20}v10M${x} ${y - 42}v10`} stroke="#4f8a42" strokeWidth="2" />
+            <path d={`M${x} ${y - 58}q-16-8-22-2 14 6 22 2zM${x} ${y - 48}q16-8 22-2-14 6-22 2z`} fill="#4f9e46" />
+          </g>
+        ))}
+      </g>
+    )
+  }
+  if (themeId === 13) { // 沙漠绿洲：仙人掌与沙丘
+    return (
+      <g className="sig-desert">
+        <path d="M60 262v-30a6 6 0 0 1 12 0v30z" fill="#5f9e52" />
+        <path d="M60 244c-10 0-12-6-12-12a4 4 0 0 1 8 0c0 4 1 6 4 6" fill="#5f9e52" />
+        <circle cx="66" cy="228" r="3" fill="#ff9bb3" />
+        <path d="M330 260v-26a5 5 0 0 1 10 0v26z" fill="#6fae5e" />
+        <path d="M340 248c9 0 11-5 11-10a4 4 0 0 0-8 0c0 3-1 4-3 4" fill="#6fae5e" />
+        <ellipse cx="200" cy="300" rx="120" ry="10" fill="#fff0cc" opacity="0.6" />
+      </g>
+    )
+  }
+  if (themeId === 14) { // 星空牧场：流星
+    return (
+      <g className="sig-pasture">
+        {[[70, 90], [150, 130], [250, 80], [330, 120], [200, 160]].map(([x, y], i) => (
+          <g key={i} fill="#fffbe6">
+            <circle cx={x} cy={y} r={i % 2 ? 2 : 1.4} />
+            <path d={`M${x} ${y - 5}v3M${x} ${y + 2}v3M${x - 5} ${y}h3M${x + 2} ${y}h3`} stroke="#fffbe6" strokeWidth="0.8" />
+          </g>
+        ))}
+        <path d="M110 70l36-16" stroke="#fff6c8" strokeWidth="2.5" strokeLinecap="round" opacity="0.85" />
+        <circle cx="112" cy="70" r="3" fill="#fff6c8" />
+      </g>
+    )
+  }
+  if (themeId === 15) { // 花海：成片郁金香
+    return (
+      <g className="sig-blossom">
+        {[[70, 300], [110, 310], [150, 298], [250, 306], [290, 300], [330, 312]].map(([x, y], i) => (
+          <g key={i}>
+            <path d={`M${x} ${y}v-26`} stroke="#4e9d46" strokeWidth="2.5" />
+            <path d={`M${x} ${y - 26}c-7 0-8 10-8 10s8 6 8 6 8-6 8-6-1-10-8-10z`} fill={i % 2 ? '#ff9bb3' : '#b48cff'} />
+          </g>
+        ))}
+      </g>
+    )
+  }
   return (
     <g opacity="0.9">
       <path d="M198 78c5-7 12-7 17 0-5 7-12 7-17 0z" fill="#ff8a65" />

@@ -2,8 +2,10 @@ import type { SaveData } from '../types'
 import { today } from '../utils/date'
 import { createStorybookSave, migrateStorybookSave } from '../storybook/logic/save'
 import { createInitialFarm, migrateFarm } from '../farm/logic'
+import { createInitialZoo, migrateZoo } from '../zoo/logic'
+import { FRUIT_TREES, TREE_SLOTS, type FruitTreeId } from '../types'
 
-export const SAVE_VERSION = 5
+export const SAVE_VERSION = 6
 export const PLACEMENT_SLOTS = 9
 const STORAGE_KEY = 'english-game-paradise.save'
 
@@ -46,6 +48,9 @@ export function createInitialSave(date = today()): SaveData {
     milestoneUnlocked: [],
     activeOrchard: 0,
     starUnlockedOrchards: [],
+    treeInventory: [],
+    treePlacements: Array.from({ length: TREE_SLOTS }, () => null),
+    zoo: createInitialZoo(),
     settledRounds: [],
     lastRoundWordIds: [],
     firstRoundDone: false,
@@ -92,6 +97,16 @@ export function migrateSave(raw: Partial<SaveData>, date = today()): SaveData {
     storybook: migrateStorybookSave(raw.storybook),
     // v5 新增农场子存档：旧存档缺失时补默认值，已有进度原样保留
     farm: migrateFarm(raw.farm),
+    // v7 新增：果树库存与果园树坑，过滤无效 id 并补齐空坑
+    treeInventory: Array.isArray(raw.treeInventory)
+      ? raw.treeInventory.filter((id): id is FruitTreeId => FRUIT_TREES.some((t) => t.id === id))
+      : [],
+    treePlacements: Array.from({ length: TREE_SLOTS }, (_, i) => {
+      const id = raw.treePlacements?.[i]
+      return id && FRUIT_TREES.some((t) => t.id === id) ? id : null
+    }),
+    // v7 新增动物园子存档：旧存档缺失时补默认值，已有进度原样保留
+    zoo: migrateZoo(raw.zoo),
     version: SAVE_VERSION,
   }
   return merged

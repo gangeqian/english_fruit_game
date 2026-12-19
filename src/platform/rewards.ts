@@ -1,11 +1,12 @@
 import type {
   DecorId,
+  FruitTreeId,
   RoundResult,
   SaveData,
   Settlement,
   WordAttempt,
 } from '../types'
-import { EGG_COLLECTIBLES, GIFT_ITEMS, MILESTONES, SHOP_ITEMS } from '../types'
+import { EGG_COLLECTIBLES, FRUIT_TREES, GIFT_ITEMS, MILESTONES, SHOP_ITEMS, TREE_SLOTS } from '../types'
 import { applyAttempts, familiarCount } from '../learning/records'
 import { roundRewards } from '../farm/logic'
 
@@ -214,6 +215,45 @@ export function removeDecor(save: SaveData, slot: number): SaveData {
   placements[slot] = null
   const inventory = save.inventory.includes(item) ? save.inventory : [...save.inventory, item]
   return { ...save, placements, inventory }
+}
+
+/** 买果树：扣星并入库，可重复购买同种果树 */
+export function buyFruitTree(save: SaveData, treeId: FruitTreeId): SaveData {
+  const def = FRUIT_TREES.find((t) => t.id === treeId)
+  if (!def || save.stars < def.price) return save
+  return {
+    ...save,
+    stars: save.stars - def.price,
+    treeInventory: [...save.treeInventory, treeId],
+  }
+}
+
+/** 把库存里的果树种到某个树坑：坑里原有的果树回到库存 */
+export function plantTree(save: SaveData, treeId: FruitTreeId, slot: number): SaveData {
+  if (slot < 0 || slot >= TREE_SLOTS) return save
+  const inInventory = save.treeInventory.indexOf(treeId)
+  if (inInventory < 0) return save
+  const inventory = [...save.treeInventory]
+  inventory.splice(inInventory, 1)
+  const placements = [...save.treePlacements]
+  const replaced = placements[slot]
+  if (replaced) inventory.push(replaced)
+  placements[slot] = treeId
+  return { ...save, treeInventory: inventory, treePlacements: placements }
+}
+
+/** 把树坑里的果树收起回库存 */
+export function removeTree(save: SaveData, slot: number): SaveData {
+  if (slot < 0 || slot >= TREE_SLOTS) return save
+  const placements = [...save.treePlacements]
+  const tree = placements[slot]
+  if (!tree) return save
+  placements[slot] = null
+  return {
+    ...save,
+    treePlacements: placements,
+    treeInventory: [...save.treeInventory, tree],
+  }
 }
 
 /** 下一个熟悉度里程碑进度 */

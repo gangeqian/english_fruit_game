@@ -21,7 +21,7 @@ import {
   waterCrop,
 } from '../src/farm/logic'
 import { ANIMAL_DEFS, LAND_PRICES, MAX_LAND, type OwnedAnimal } from '../src/types'
-import { createInitialSave, migrateSave } from '../src/platform/storage'
+import { createInitialSave, migrateSave, SAVE_VERSION } from '../src/platform/storage'
 import { settleRound } from '../src/platform/rewards'
 
 function animal(type: OwnedAnimal['type'], over: Partial<OwnedAnimal> = {}): OwnedAnimal {
@@ -243,10 +243,10 @@ describe('农场逻辑', () => {
     expect(fed.farm.animals[0].feedCount).toBe(1)
   })
 
-  it('存档版本升级到 v5 且农场字段存在', () => {
+  it('存档版本升级到最新且农场字段存在', () => {
     const { farm: _drop, ...oldFields } = createInitialSave()
     const migrated = migrateSave(oldFields, '2026-12-13')
-    expect(migrated.version).toBe(5)
+    expect(migrated.version).toBe(SAVE_VERSION)
     expect(migrated.farm).toBeTruthy()
   })
 })

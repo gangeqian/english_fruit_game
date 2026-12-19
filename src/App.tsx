@@ -9,11 +9,12 @@ import Home from './pages/Home'
 import Result from './pages/Result'
 import MyOrchard from './pages/MyOrchard'
 import MyFarm from './pages/MyFarm'
+import MyZoo from './pages/MyZoo'
 import WordBook from './pages/WordBook'
 import StorybookApp from './storybook/StorybookApp'
 import './styles.css'
 
-type View = 'home' | 'game' | 'result' | 'orchard' | 'farm' | 'book' | 'storybook'
+type View = 'home' | 'game' | 'result' | 'orchard' | 'farm' | 'zoo' | 'book' | 'storybook'
 
 function makeRoundId(): string {
   return `r_${Date.now()}_${Math.random().toString(36).slice(2, 9)}`
@@ -123,6 +124,10 @@ export default function App() {
     return <MyFarm save={save} onSave={persist} onBack={() => setView('home')} />
   }
 
+  if (view === 'zoo') {
+    return <MyZoo save={save} onSave={persist} onBack={() => setView('home')} />
+  }
+
   if (view === 'book') {
     return <WordBook save={save} onSave={persist} onBack={() => setView('home')} />
   }
@@ -137,6 +142,7 @@ export default function App() {
       onStart={startGame}
       onOrchard={() => setView('orchard')}
       onFarm={() => setView('farm')}
+      onZoo={() => setView('zoo')}
       onBook={() => setView('book')}
       onStorybook={() => setView('storybook')}
     />
