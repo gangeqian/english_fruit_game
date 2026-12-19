@@ -496,30 +496,53 @@ ul { margin: 0; padding: 0; list-style: none; }
 .inventory-section, .shop-section, .collection-section {
   background: var(--card); border: 2px solid var(--line); border-radius: 18px; padding: 12px;
 }
-.inventory-section h3, .shop-section h3, .collection-section h3 { font-size: 16px; margin-bottom: 8px; }
+.inventory-section h3, .shop-section h3, .collection-section h3 { font-size: 16px; margin: 0; }
+.section-row-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+.swipe-cue { font-size: 11px; color: var(--sun-text, #b9731f); font-weight: 700; }
 .empty-note { font-size: 13px; color: var(--muted); }
-.decor-grid, .shop-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.decor-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+/* 横向滑动卡片：装饰商店与果园收藏，避免装饰过多时平铺过长 */
+.shop-scroll, .orchard-scroll {
+  display: flex; gap: 8px; overflow-x: auto; padding: 2px 2px 8px;
+  scroll-snap-type: x proximity; -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+}
+.shop-scroll::-webkit-scrollbar, .orchard-scroll::-webkit-scrollbar { height: 5px; }
+.shop-scroll::-webkit-scrollbar-thumb, .orchard-scroll::-webkit-scrollbar-thumb {
+  background: #e0d2b4; border-radius: 6px;
+}
 .decor-tile, .shop-tile {
   min-height: 86px; border-radius: 14px; border: 2px solid var(--line);
   display: flex; flex-direction: column; align-items: center; justify-content: center;
   background: #fffdf7; padding: 4px;
 }
+.shop-tile { flex: 0 0 88px; scroll-snap-align: start; }
 .decor-tile .decor-svg, .shop-tile .decor-svg { width: 52px; height: 52px; }
 .decor-tile strong, .shop-tile strong { font-size: 11px; }
 .decor-tile.picked { border-color: var(--sun); background: #fff8df; }
 .shop-tile .price { font-size: 12px; color: #b9731f; font-weight: 800; }
 .shop-tile.owned { opacity: .6; }
 .collection-progress { font-size: 12px; color: var(--muted); margin-bottom: 8px; }
-.collection-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 .collection-card {
   min-height: 96px; border-radius: 14px; border: 2px solid var(--line);
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
   background: #f7f4ec; text-align: center; padding: 4px;
 }
+.orchard-scroll .collection-card { flex: 0 0 104px; scroll-snap-align: start; justify-content: flex-start; }
 .collection-card.unlocked { background: #fff8df; border-color: #edc46a; }
-.orchard-card { cursor: pointer; font-family: inherit; color: inherit; }
+.orchard-card { font-family: inherit; color: inherit; }
 .orchard-card.unlocked:hover { background: #fff1c4; transform: translateY(-1px); }
 .orchard-card.current { border-color: var(--sun); box-shadow: 0 0 0 2px rgba(255,214,110,.5); }
+.orchard-card-main {
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
+  border: none; background: none; color: inherit; font-family: inherit;
+  cursor: pointer; width: 100%; padding: 4px 0;
+}
+.orchard-unlock-btn {
+  margin-top: auto; font-size: 11px; font-weight: 800; padding: 4px 8px;
+  border: 2px solid #f0b93d; background: #fff2cf; border-radius: 10px; color: #8a5a12;
+}
+.orchard-unlock-btn.poor { opacity: .55; border-color: #d9c9a8; background: #f7f4ec; }
 .collection-art { font-size: 30px; }
 .collection-card strong { font-size: 11px; }
 .collection-card small { font-size: 10px; color: var(--muted); }
@@ -613,6 +636,13 @@ ul { margin: 0; padding: 0; list-style: none; }
 @keyframes bunny-ear { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(5deg); } }
 .rocker-rock { transform-origin: 50px 82px; animation: rocker-rock 3.2s ease-in-out infinite; }
 @keyframes rocker-rock { 0%, 100% { transform: rotate(-5deg); } 50% { transform: rotate(5deg); } }
+.frog-hop { transform-origin: 50px 86px; animation: frog-hop 3s ease-in-out infinite; }
+@keyframes frog-hop { 0%, 100% { transform: translateY(0) scaleY(1); } 45% { transform: translateY(-6px) scaleY(1.04); } }
+.bee-fly { transform-origin: 50px 54px; animation: bee-fly 2.8s ease-in-out infinite; }
+@keyframes bee-fly { 0%, 100% { transform: translate(0, 0) rotate(-5deg); } 50% { transform: translate(4px, -7px) rotate(5deg); } }
+.sunflower-sway { transform-origin: 50px 40px; animation: bloom-sway 4s ease-in-out infinite; }
+.balloon-float { transform-origin: 50px 60px; animation: balloon-float 3.6s ease-in-out infinite; }
+@keyframes balloon-float { 0%, 100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(-7px) rotate(2deg); } }
 /* 各果园主题的特色点缀动效 */
 .sig-petals { animation: sig-fall 6s ease-in-out infinite; }
 .sig-leaves { animation: sig-fall 5s ease-in-out infinite reverse; }
@@ -622,12 +652,20 @@ ul { margin: 0; padding: 0; list-style: none; }
 @keyframes sig-twinkle { 0%, 100% { opacity: .7; } 50% { opacity: 1; } }
 .sig-rainbow { animation: sig-glow 4s ease-in-out infinite; }
 @keyframes sig-glow { 0%, 100% { opacity: .55; } 50% { opacity: .85; } }
+.sig-mist { animation: sig-drift 9s ease-in-out infinite; }
+.sig-waves { animation: sig-drift 5s ease-in-out infinite; }
+@keyframes sig-drift { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(12px); } }
+.sig-candy { animation: bunny-bob 3s ease-in-out infinite; }
+.sig-dusk { animation: sig-fall 8s ease-in-out infinite; }
+.sig-aurora { animation: sig-glow 6s ease-in-out infinite alternate; }
 /* 尊重系统的减少动态偏好 */
 @media (prefers-reduced-motion: reduce) {
   .windmill-blades, .flower-bloom, .flag-cloth, .swing-seat,
   .lamp-light, .pond-ripple, .mail-flag, .decor-float,
   .butterfly-fly, .bird-hop, .bunny-bob, .bunny-ears, .rocker-rock,
-  .sig-petals, .sig-leaves, .sig-snow, .sig-stars, .sig-rainbow { animation: none; }
+  .frog-hop, .bee-fly, .sunflower-sway, .balloon-float,
+  .sig-petals, .sig-leaves, .sig-snow, .sig-stars, .sig-rainbow,
+  .sig-mist, .sig-waves, .sig-candy, .sig-dusk, .sig-aurora { animation: none; }
 }
 
 /* ===== 首页游戏切换标签 ===== */

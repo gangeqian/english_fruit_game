@@ -504,6 +504,166 @@ export function DecorArt({ id, spinning }: { id: DecorId; spinning?: boolean }) 
           </g>
         </svg>
       )
+    case 'chick':
+      return (
+        <svg className="decor-svg" viewBox="0 0 100 100" aria-hidden="true">
+          <ellipse cx="50" cy="90" rx="20" ry="5" fill="rgba(60,80,40,.15)" />
+          <g className="bunny-bob">
+            <ellipse cx="50" cy="66" rx="21" ry="19" fill="#ffe066" stroke="#e8b93d" strokeWidth="1.5" />
+            <circle cx="50" cy="42" r="16" fill="#ffe680" stroke="#e8b93d" strokeWidth="1.5" />
+            <path d="M50 26c-4-6 3-9 6-4 3-5 10 0 5 5" fill="#ff7a59" />
+            <circle cx="44" cy="40" r="2.4" fill="#3a3a3a" /><circle cx="56" cy="40" r="2.4" fill="#3a3a3a" />
+            <path d="M46 47l4 4 4-4z" fill="#f5a623" />
+            <path d="M32 66c-8 4-8 12 0 12M68 66c8 4 8 12 0 12" fill="#ffd94d" />
+          </g>
+        </svg>
+      )
+    case 'duckling':
+      return (
+        <svg className="decor-svg" viewBox="0 0 100 100" aria-hidden="true">
+          <ellipse cx="50" cy="90" rx="20" ry="5" fill="rgba(60,80,40,.15)" />
+          <g className="bunny-bob">
+            <ellipse cx="50" cy="68" rx="22" ry="17" fill="#ffe27a" stroke="#e8b93d" strokeWidth="1.5" />
+            <circle cx="46" cy="45" r="15" fill="#ffe680" />
+            <path d="M58 44l16 4-16 5z" fill="#f5a623" />
+            <circle cx="45" cy="43" r="2.4" fill="#3a3a3a" />
+            <path d="M30 80q-6 4 0 6M70 80q6 4 0 6" fill="#f5a623" />
+          </g>
+        </svg>
+      )
+    case 'frog':
+      return (
+        <svg className="decor-svg" viewBox="0 0 100 100" aria-hidden="true">
+          <ellipse cx="50" cy="90" rx="22" ry="5" fill="rgba(60,80,40,.15)" />
+          <g className="frog-hop">
+            <ellipse cx="50" cy="66" rx="24" ry="19" fill="#7ac74f" stroke="#5aa036" strokeWidth="1.5" />
+            <ellipse cx="50" cy="74" rx="14" ry="9" fill="#a7e07f" />
+            <circle cx="36" cy="40" r="11" fill="#7ac74f" /><circle cx="64" cy="40" r="11" fill="#7ac74f" />
+            <circle cx="36" cy="40" r="5" fill="#fff" /><circle cx="64" cy="40" r="5" fill="#fff" />
+            <circle cx="36" cy="40" r="2.6" fill="#3a3a3a" /><circle cx="64" cy="40" r="2.6" fill="#3a3a3a" />
+            <path d="M42 62q8 7 16 0" stroke="#4e8a2e" strokeWidth="2.5" fill="none" strokeLinecap="round" />
+            <path d="M26 78l-8 8M74 78l8 8" stroke="#5aa036" strokeWidth="5" strokeLinecap="round" />
+          </g>
+        </svg>
+      )
+    case 'bee':
+      return (
+        <svg className="decor-svg" viewBox="0 0 100 100" aria-hidden="true">
+          <g className="bee-fly">
+            <g opacity="0.7">
+              <ellipse cx="36" cy="40" rx="13" ry="8" fill="#dff2ff" stroke="#bfe0f5" strokeWidth="1.5" transform="rotate(-24 36 40)" />
+              <ellipse cx="64" cy="40" rx="13" ry="8" fill="#dff2ff" stroke="#bfe0f5" strokeWidth="1.5" transform="rotate(24 64 40)" />
+            </g>
+            <ellipse cx="50" cy="54" rx="18" ry="14" fill="#ffd23d" stroke="#e0a01c" strokeWidth="1.5" />
+            <path d="M44 42v24M56 42v24" stroke="#5a4a2a" strokeWidth="5" />
+            <circle cx="50" cy="50" r="3" fill="#fff" opacity="0.8" />
+            <path d="M46 68l-3 5M54 68l3 5" stroke="#5a4a2a" strokeWidth="2" />
+            <path d="M48 40l-2-6M52 40l2-6" stroke="#5a4a2a" strokeWidth="2" strokeLinecap="round" />
+          </g>
+        </svg>
+      )
+    case 'sunflower':
+      return (
+        <svg className="decor-svg" viewBox="0 0 100 100" aria-hidden="true">
+          <path d="M48 90h5V40h-5z" fill="#4e9d46" />
+          <path d="M50 70c-12-2-16-10-14-16 8 0 13 5 14 16M51 62c11-2 15-9 13-15-8 0-12 5-13 15" fill="#5faa52" />
+          <g className="sunflower-sway">
+            {Array.from({ length: 10 }).map((_, k) => {
+              const a = (k * Math.PI) / 5
+              return <ellipse key={k} cx={50 + Math.cos(a) * 17} cy={30 + Math.sin(a) * 17} rx="5.5" ry="9" fill="#ffd23d" stroke="#e0a01c" strokeWidth="1" transform={`rotate(${k * 36} ${50 + Math.cos(a) * 17} ${30 + Math.sin(a) * 17})`} />
+            })}
+            <circle cx="50" cy="30" r="12" fill="#8a5a2a" />
+            <circle cx="46" cy="27" r="1.6" fill="#6b4423" /><circle cx="54" cy="27" r="1.6" fill="#6b4423" />
+            <circle cx="46" cy="33" r="1.6" fill="#6b4423" /><circle cx="54" cy="33" r="1.6" fill="#6b4423" />
+          </g>
+        </svg>
+      )
+    case 'mushroom':
+      return (
+        <svg className="decor-svg" viewBox="0 0 100 100" aria-hidden="true">
+          <ellipse cx="50" cy="88" rx="22" ry="5" fill="rgba(60,80,40,.15)" />
+          <path d="M42 62h16l-2 24a4 4 0 0 1-4 3h-4a4 4 0 0 1-4-3z" fill="#fff4e0" stroke="#e0d2b4" strokeWidth="1.5" />
+          <path d="M22 62a28 22 0 0 1 56 0z" fill="#e8503a" stroke="#c13d2b" strokeWidth="1.5" />
+          <circle cx="38" cy="52" r="5" fill="#fff4e0" /><circle cx="60" cy="50" r="4" fill="#fff4e0" /><circle cx="50" cy="45" r="3.5" fill="#fff4e0" />
+          <circle cx="45" cy="70" r="1.6" fill="#e0d2b4" /><circle cx="55" cy="74" r="1.6" fill="#e0d2b4" />
+        </svg>
+      )
+    case 'cactus':
+      return (
+        <svg className="decor-svg" viewBox="0 0 100 100" aria-hidden="true">
+          <path d="M20 84h60l-6 8H26z" fill="#d79a54" stroke="#a86c34" strokeWidth="2" />
+          <path d="M44 84V30a6 6 0 0 1 12 0v54z" fill="#5faa52" stroke="#4e8a2e" strokeWidth="1.5" />
+          <path d="M44 58c-10 0-12-6-12-12a4 4 0 0 1 8 0c0 4 1 6 4 6M56 52c9 0 11-6 11-11a4 4 0 0 0-8 0c0 3-1 5-3 5" fill="#5faa52" stroke="#4e8a2e" strokeWidth="1.5" />
+          <path d="M50 34v44" stroke="#79c46a" strokeWidth="1.4" opacity="0.7" />
+          <circle cx="50" cy="30" r="3" fill="#ff9bb3" />
+        </svg>
+      )
+    case 'beehive':
+      return (
+        <svg className="decor-svg" viewBox="0 0 100 100" aria-hidden="true">
+          <ellipse cx="50" cy="90" rx="22" ry="5" fill="rgba(60,80,40,.15)" />
+          <g className="bunny-bob">
+            <path d="M28 84h44l-5-40H33z" fill="#e0a94e" stroke="#b98234" strokeWidth="2" />
+            <path d="M30 70h40M32 58h36M34 48h32" stroke="#b98234" strokeWidth="2.5" />
+            <ellipse cx="50" cy="44" rx="22" ry="6" fill="#d79a3e" stroke="#b98234" strokeWidth="2" />
+            <circle cx="50" cy="76" r="7" fill="#6b4423" />
+            <g className="bee-fly"><circle cx="72" cy="40" r="3.2" fill="#ffd23d" /><circle cx="70" cy="40" r="1" fill="#5a4a2a" /></g>
+            <g className="bee-fly" style={{ animationDelay: '.6s' }}><circle cx="26" cy="56" r="2.8" fill="#ffd23d" /></g>
+          </g>
+        </svg>
+      )
+    case 'wagon':
+      return (
+        <svg className="decor-svg decor-float" viewBox="0 0 100 100" aria-hidden="true">
+          <path d="M22 52h52l-6 20H28z" fill="#d79a54" stroke="#a86c34" strokeWidth="2" />
+          <path d="M16 44h68v8H16z" fill="#e8b877" stroke="#a86c34" strokeWidth="2" />
+          <path d="M20 52l-6-10h14l6 10z" fill="#c98a48" />
+          <circle cx="36" cy="80" r="11" fill="#8a6a4a" stroke="#5a4a2a" strokeWidth="2" />
+          <circle cx="70" cy="80" r="11" fill="#8a6a4a" stroke="#5a4a2a" strokeWidth="2" />
+          <circle cx="36" cy="80" r="3" fill="#d79a54" /><circle cx="70" cy="80" r="3" fill="#d79a54" />
+          <circle cx="40" cy="46" r="6" fill="#e8503a" /><circle cx="56" cy="46" r="6" fill="#ffd23d" /><circle cx="70" cy="46" r="6" fill="#7ac74f" />
+        </svg>
+      )
+    case 'well':
+      return (
+        <svg className="decor-svg" viewBox="0 0 100 100" aria-hidden="true">
+          <ellipse cx="50" cy="88" rx="28" ry="6" fill="rgba(60,80,40,.15)" />
+          <path d="M26 54h48v28a4 4 0 0 1-4 4H30a4 4 0 0 1-4-4z" fill="#b9b2a4" stroke="#8a8478" strokeWidth="2" />
+          <path d="M24 54h52v6H24z" fill="#cfc9bd" stroke="#8a8478" strokeWidth="2" />
+          <path d="M30 62h40M30 70h40M30 78h40" stroke="#9a9488" strokeWidth="2" />
+          <ellipse cx="50" cy="54" rx="22" ry="7" fill="#4a9fc4" />
+          <path d="M30 52V22M70 52V22" stroke="#a86c34" strokeWidth="5" />
+          <path d="M22 22h56l-28-12z" fill="#c1583f" stroke="#a86c34" strokeWidth="2" />
+          <path d="M50 24v16" stroke="#8a6a3a" strokeWidth="2" />
+          <path d="M44 40h12v8H44z" fill="#d79a54" stroke="#a86c34" strokeWidth="1.5" />
+        </svg>
+      )
+    case 'scarecrow':
+      return (
+        <svg className="decor-svg decor-float" viewBox="0 0 100 100" aria-hidden="true">
+          <path d="M48 90h5V44h-5z" fill="#a86c34" />
+          <path d="M24 54h52v5H24z" fill="#a86c34" />
+          <path d="M38 48h24v26H38z" fill="#7a9e4e" stroke="#5a7a34" strokeWidth="1.5" />
+          <circle cx="50" cy="36" r="13" fill="#e8c98a" stroke="#c9a860" strokeWidth="1.5" />
+          <path d="M26 34q24-20 48 0z" fill="#8a6a3a" />
+          <path d="M20 30h60v6H20z" fill="#7a5a2a" />
+          <circle cx="45" cy="35" r="2" fill="#3a3a3a" /><circle cx="55" cy="35" r="2" fill="#3a3a3a" />
+          <path d="M46 42q4 3 8 0" stroke="#8a5a2a" strokeWidth="1.6" fill="none" />
+          <circle cx="50" cy="24" r="3" fill="#ff9bb3" />
+        </svg>
+      )
+    case 'balloon':
+      return (
+        <svg className="decor-svg" viewBox="0 0 100 100" aria-hidden="true">
+          <g className="balloon-float">
+            <ellipse cx="50" cy="38" rx="20" ry="25" fill="#ff6b7a" stroke="#d94a5a" strokeWidth="1.5" />
+            <path d="M50 63l-4 6h8z" fill="#d94a5a" />
+            <ellipse cx="43" cy="28" rx="5" ry="8" fill="#fff" opacity="0.35" transform="rotate(-20 43 28)" />
+            <path d="M50 69q-6 10 0 20" stroke="#8a6a3a" strokeWidth="1.5" fill="none" />
+            <circle cx="38" cy="34" r="4" fill="#ffd23d" opacity=".6" />
+          </g>
+        </svg>
+      )
   }
 }
 
@@ -640,6 +800,66 @@ function OrchardSignatureArt({ themeId }: { themeId: number }) {
       <g className="sig-rainbow" opacity="0.72">
         {['#ff7a7a', '#ffb84d', '#ffe23d', '#6fd88a', '#7ec8ff', '#b48cff'].map((c, i) => (
           <path key={c} d={`M${84 + i * 6} 150a${116 - i * 6} ${116 - i * 6} 0 0 1 ${232 - i * 12} 0`} fill="none" stroke={c} strokeWidth="7" />
+        ))}
+      </g>
+    )
+  }
+  if (themeId === 7) { // 晨雾：几层飘动的薄雾
+    return (
+      <g className="sig-mist">
+        <ellipse cx="120" cy="214" rx="150" ry="16" fill="#ffffff" opacity="0.5" />
+        <ellipse cx="300" cy="228" rx="140" ry="14" fill="#ffffff" opacity="0.42" />
+        <ellipse cx="200" cy="246" rx="180" ry="12" fill="#ffffff" opacity="0.35" />
+      </g>
+    )
+  }
+  if (themeId === 8) { // 糖果：棒棒糖与糖果树
+    return (
+      <g>
+        <g className="sig-candy">
+          <path d="M64 250v34" stroke="#fff" strokeWidth="3" />
+          <circle cx="64" cy="238" r="15" fill="#ff9bb3" />
+          <path d="M64 238m-10 0a10 10 0 0 1 20 0" fill="none" stroke="#fff" strokeWidth="2.5" opacity="0.7" />
+          <path d="M336 258v30" stroke="#fff" strokeWidth="3" />
+          <circle cx="336" cy="246" r="14" fill="#a678e8" />
+          <path d="M336 246m-9 0a9 9 0 0 1 18 0" fill="none" stroke="#fff" strokeWidth="2.5" opacity="0.7" />
+        </g>
+        {[[110, 130], [180, 100], [250, 140], [300, 110]].map(([x, y], i) => (
+          <circle key={i} cx={x} cy={y} r="6" fill={i % 2 ? '#ffd23d' : '#ff9bb3'} opacity="0.85" />
+        ))}
+      </g>
+    )
+  }
+  if (themeId === 9) { // 海边：贝壳、海星与浪花
+    return (
+      <g>
+        <g className="sig-waves">
+          <path d="M0 300q40-10 80 0t80 0" fill="none" stroke="#fff" strokeWidth="3" opacity="0.7" />
+          <path d="M240 296q40-10 80 0t80 0" fill="none" stroke="#fff" strokeWidth="3" opacity="0.7" />
+        </g>
+        <path d="M78 300q0-18 16-18 16 0 16 18z" fill="#ffd9c0" stroke="#e0a888" strokeWidth="1.5" />
+        <path d="M86 300l8-12 8 12M94 282v18" stroke="#e0a888" strokeWidth="1.2" />
+        <path d="M300 302l5 12 13 1-10 8 3 13-11-7-11 7 3-13-10-8 13-1z" fill="#ff9e6b" />
+      </g>
+    )
+  }
+  if (themeId === 10) { // 黄昏：归巢的小鸟剪影
+    return (
+      <g className="sig-dusk">
+        {[[90, 120], [130, 150], [300, 110], [340, 146], [200, 90]].map(([x, y], i) => (
+          <path key={i} d={`M${x} ${y}q7-7 14 0 7-7 14 0`} fill="none" stroke="#7a4a3a" strokeWidth="2.4" strokeLinecap="round" opacity="0.8" />
+        ))}
+      </g>
+    )
+  }
+  if (themeId === 11) { // 极光：舞动的光带
+    return (
+      <g className="sig-aurora" opacity="0.75">
+        <path d="M20 130q90-60 180-10t180-30" fill="none" stroke="#6ef0c0" strokeWidth="14" opacity="0.55" />
+        <path d="M10 160q100-50 190-6t190-26" fill="none" stroke="#8ca8ff" strokeWidth="11" opacity="0.5" />
+        <path d="M30 100q80-40 160 0t160-20" fill="none" stroke="#c78cff" strokeWidth="9" opacity="0.45" />
+        {[[60, 200], [140, 176], [260, 190], [340, 168]].map(([x, y], i) => (
+          <circle key={i} cx={x} cy={y} r="1.8" fill="#fff" />
         ))}
       </g>
     )

@@ -138,6 +138,18 @@ export type DecorId =
   | 'parasol'
   | 'rocker'
   | 'birdhouse'
+  | 'chick'
+  | 'duckling'
+  | 'frog'
+  | 'bee'
+  | 'sunflower'
+  | 'mushroom'
+  | 'cactus'
+  | 'beehive'
+  | 'wagon'
+  | 'well'
+  | 'scarecrow'
+  | 'balloon'
 
 export interface ShopItem {
   id: DecorId
@@ -171,6 +183,18 @@ export const SHOP_ITEMS: ShopItem[] = [
   { id: 'cat', name: '小猫咪', price: 22, glyph: 'cat' },
   { id: 'rocker', name: '摇摇椅', price: 24, glyph: 'rocker' },
   { id: 'puppy', name: '小狗狗', price: 28, glyph: 'puppy' },
+  { id: 'chick', name: '小鸡', price: 9, glyph: 'chick' },
+  { id: 'duckling', name: '小鸭', price: 11, glyph: 'duckling' },
+  { id: 'frog', name: '小青蛙', price: 13, glyph: 'frog' },
+  { id: 'bee', name: '小蜜蜂', price: 15, glyph: 'bee' },
+  { id: 'sunflower', name: '向日葵', price: 17, glyph: 'sunflower' },
+  { id: 'mushroom', name: '小蘑菇', price: 12, glyph: 'mushroom' },
+  { id: 'cactus', name: '仙人掌', price: 14, glyph: 'cactus' },
+  { id: 'beehive', name: '小蜂巢', price: 20, glyph: 'beehive' },
+  { id: 'wagon', name: '小木车', price: 22, glyph: 'wagon' },
+  { id: 'well', name: '小水井', price: 26, glyph: 'well' },
+  { id: 'scarecrow', name: '稻草人', price: 30, glyph: 'scarecrow' },
+  { id: 'balloon', name: '气球', price: 16, glyph: 'balloon' },
 ]
 
 export const GIFT_ITEMS: ShopItem[] = [
@@ -294,6 +318,8 @@ export interface SaveData {
   milestoneUnlocked: number[]
   /** 当前选中的果园主题 id */
   activeOrchard: number
+  /** 用星星提前解锁的果园主题 id（v6 新增，旧存档自动补齐） */
+  starUnlockedOrchards: number[]
   /** 已结算的 roundId，用于幂等 */
   settledRounds: string[]
   lastRoundWordIds: string[]

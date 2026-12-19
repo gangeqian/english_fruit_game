@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react'
 import type { DecorId, SaveData } from '../types'
 import { EGG_COLLECTIBLES } from '../types'
-import { buyDecor, placeDecor, removeDecor } from '../platform/rewards'
+import { buyDecor, placeDecor, removeDecor, unlockOrchardByStars } from '../platform/rewards'
 import { SHOP_ITEMS } from '../types'
 import { DecorArt, OrchardSceneArt } from '../components/Art'
 import { familiarCount } from '../learning/records'
@@ -21,15 +21,18 @@ export default function MyOrchard({ save, onSave, onBack }: Props) {
 
   const familiar = familiarCount(save.records)
   // 当前查看的主题（本地展示状态，切换成功时写回存档）
+  const isUnlocked = (t: (typeof ORCHARD_THEMES)[number]) =>
+    isOrchardUnlocked(t, familiar) || save.starUnlockedOrchards.includes(t.id)
+
   const [viewId, setViewId] = useState(() =>
-    ORCHARD_THEMES.some((t) => t.id === save.activeOrchard && isOrchardUnlocked(t, familiar))
+    ORCHARD_THEMES.some((t) => t.id === save.activeOrchard && (isOrchardUnlocked(t, familiar) || save.starUnlockedOrchards.includes(t.id)))
       ? save.activeOrchard
       : 0,
   )
   const [slide, setSlide] = useState<'left' | 'right' | null>(null)
   const touchXRef = useRef<number | null>(null)
 
-  const unlockedIds = ORCHARD_THEMES.filter((t) => isOrchardUnlocked(t, familiar)).map((t) => t.id)
+  const unlockedIds = ORCHARD_THEMES.filter(isUnlocked).map((t) => t.id)
   const currentIndex = Math.max(0, unlockedIds.indexOf(viewId))
 
   const switchTo = (dir: -1 | 1) => {
@@ -89,6 +92,18 @@ export default function MyOrchard({ save, onSave, onBack }: Props) {
     cat: '小猫咪',
     rocker: '摇摇椅',
     puppy: '小狗狗',
+    chick: '小鸡',
+    duckling: '小鸭',
+    frog: '小青蛙',
+    bee: '小蜜蜂',
+    sunflower: '向日葵',
+    mushroom: '小蘑菇',
+    cactus: '仙人掌',
+    beehive: '小蜂巢',
+    wagon: '小木车',
+    well: '小水井',
+    scarecrow: '稻草人',
+    balloon: '气球',
   }
 
   const showNotice = (text: string) => {
@@ -130,6 +145,19 @@ export default function MyOrchard({ save, onSave, onBack }: Props) {
     }
     onSave(next)
     showNotice('买好了，放进库存啦')
+  }
+
+  const handleUnlockOrchard = (id: number) => {
+    const theme = ORCHARD_THEMES.find((t) => t.id === id)
+    if (!theme || isUnlocked(theme)) return
+    if (save.stars < theme.starPrice) {
+      showNotice(`还差 ${theme.starPrice - save.stars} 颗星星`)
+      return
+    }
+    const next = unlockOrchardByStars(save, id, theme.starPrice)
+    if (next === save) { showNotice('解锁失败，再试一次'); return }
+    onSave(next)
+    showNotice(`${theme.name} 解锁啦，现在可以去逛`)
   }
 
   const currentTheme = ORCHARD_THEMES.find((t) => t.id === viewId) ?? ORCHARD_THEMES[0]
@@ -204,7 +232,7 @@ export default function MyOrchard({ save, onSave, onBack }: Props) {
           </section>
           <div className="orchard-dots" aria-hidden="true">
             {ORCHARD_THEMES.map((t) => {
-              const unlocked = isOrchardUnlocked(t, familiar)
+              const unlocked = isUnlocked(t)
               return (
                 <span
                   key={t.id}
@@ -238,8 +266,11 @@ export default function MyOrchard({ save, onSave, onBack }: Props) {
         </section>
 
         <section className="shop-section">
-          <h3>装饰商店</h3>
-          <div className="shop-grid">
+          <div className="section-row-head">
+            <h3>装饰商店</h3>
+            <span className="swipe-cue">左右滑动看全部 ›</span>
+          </div>
+          <div className="shop-scroll">
             {SHOP_ITEMS.map((item) => {
               const owned = [...save.inventory, ...save.placements.filter(Boolean)].includes(item.id)
               return (
@@ -259,21 +290,38 @@ export default function MyOrchard({ save, onSave, onBack }: Props) {
         </section>
 
         <section className="collection-section">
-          <h3>果园收藏图</h3>
-          <p className="collection-progress">已熟悉 {familiar} 词，点已解锁的果园图就能去逛</p>
-          <div className="collection-grid">
+          <div className="section-row-head">
+            <h3>果园收藏图</h3>
+            <span className="swipe-cue">左右滑动看全部 ›</span>
+          </div>
+          <p className="collection-progress">已熟悉 {familiar} 词，攒够星星也能提前解锁新果园</p>
+          <div className="orchard-scroll">
             {ORCHARD_THEMES.map((t) => {
-              const unlocked = isOrchardUnlocked(t, familiar)
+              const unlocked = isUnlocked(t)
+              const byWord = isOrchardUnlocked(t, familiar)
+              const canBuy = !byWord && t.starPrice > 0
               return (
-                <button
+                <div
                   key={t.id}
                   className={`collection-card orchard-card ${unlocked ? 'unlocked' : ''} ${t.id === viewId ? 'current' : ''}`}
-                  onClick={() => unlocked ? jumpTo(t.id) : showNotice(`熟悉 ${t.unlockAt} 个词就能解锁${t.name}`)}
                 >
-                  <div className="collection-art" aria-hidden="true">{unlocked ? t.badge : '🔒'}</div>
-                  <strong>{t.name}</strong>
-                  <small>{unlocked ? (t.id === viewId ? '正在逛' : '点我去逛') : `还差 ${Math.max(0, t.unlockAt - familiar)} 词`}</small>
-                </button>
+                  <button
+                    className="orchard-card-main"
+                    onClick={() => unlocked ? jumpTo(t.id) : showNotice(canBuy ? `熟悉 ${t.unlockAt} 词，或花 ★${t.starPrice} 解锁${t.name}` : `熟悉 ${t.unlockAt} 个词就能解锁${t.name}`)}
+                  >
+                    <div className="collection-art" aria-hidden="true">{unlocked ? t.badge : '🔒'}</div>
+                    <strong>{t.name}</strong>
+                    <small>{unlocked ? (t.id === viewId ? '正在逛' : '点我去逛') : `还差 ${Math.max(0, t.unlockAt - familiar)} 词`}</small>
+                  </button>
+                  {!unlocked && canBuy && (
+                    <button
+                      className={`orchard-unlock-btn ${save.stars < t.starPrice ? 'poor' : ''}`}
+                      onClick={() => handleUnlockOrchard(t.id)}
+                    >
+                      ★ {t.starPrice} 解锁
+                    </button>
+                  )}
+                </div>
               )
             })}
             {EGG_COLLECTIBLES.map((name, i) => (

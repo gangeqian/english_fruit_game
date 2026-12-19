@@ -45,6 +45,7 @@ export function createInitialSave(date = today()): SaveData {
     eggUnlocked: 0,
     milestoneUnlocked: [],
     activeOrchard: 0,
+    starUnlockedOrchards: [],
     settledRounds: [],
     lastRoundWordIds: [],
     firstRoundDone: false,
@@ -83,6 +84,10 @@ export function migrateSave(raw: Partial<SaveData>, date = today()): SaveData {
     eggClaimedRounds: Array.isArray(raw.eggClaimedRounds) ? raw.eggClaimedRounds : base.eggClaimedRounds,
     milestoneUnlocked: Array.isArray(raw.milestoneUnlocked) ? raw.milestoneUnlocked : base.milestoneUnlocked,
     activeOrchard: typeof raw.activeOrchard === 'number' ? raw.activeOrchard : 0,
+    // v6 新增：用星星解锁的果园主题，过滤掉无效 id；旧存档补空
+    starUnlockedOrchards: Array.isArray(raw.starUnlockedOrchards)
+      ? raw.starUnlockedOrchards.filter((id): id is number => typeof id === 'number')
+      : [],
     // v4 新增绘本子存档：旧存档缺失时补默认值，已有进度原样保留
     storybook: migrateStorybookSave(raw.storybook),
     // v5 新增农场子存档：旧存档缺失时补默认值，已有进度原样保留

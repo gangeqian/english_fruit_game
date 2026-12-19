@@ -144,6 +144,21 @@ export function buyDecor(save: SaveData, itemId: DecorId): SaveData {
   }
 }
 
+/**
+ * 用星星提前解锁一个果园主题。
+ * 已解锁（熟悉词达标或已买过）、星星不足、主题无效时原样返回。
+ */
+export function unlockOrchardByStars(save: SaveData, themeId: number, price: number): SaveData {
+  if (!Number.isFinite(price) || price <= 0) return save
+  if (save.starUnlockedOrchards.includes(themeId)) return save
+  if (save.stars < price) return save
+  return {
+    ...save,
+    stars: save.stars - price,
+    starUnlockedOrchards: [...save.starUnlockedOrchards, themeId],
+  }
+}
+
 /** 领取首次赠礼：资格永久保留到领取成功，重复领取幂等 */
 export function claimGift(save: SaveData, itemId: DecorId): SaveData {
   if (!save.giftEligible || save.giftClaimed) return save
