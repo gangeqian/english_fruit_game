@@ -13,5 +13,22 @@
   <body>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
+    <script>
+      // 版本守卫：把当前构建的资源版本写进 URL，绕过面板对旧链接的缓存
+      (function () {
+        try {
+          var s = document.querySelector('script[type="module"][src*="assets/"]')
+          if (!s) return
+          var m = s.src.match(/index-([A-Za-z0-9_-]+)\.js/)
+          if (!m) return
+          var v = m[1]
+          var u = new URL(window.location.href)
+          if (u.searchParams.get('v') !== v) {
+            u.searchParams.set('v', v)
+            window.location.replace(u.toString())
+          }
+        } catch (e) {}
+      })()
+    </script>
   </body>
 </html>
